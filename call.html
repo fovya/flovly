@@ -9,59 +9,85 @@
     body {
       margin: 0;
       padding: 20px;
-      background: #0f172a;
-      color: #f8fafc;
+      background: linear-gradient(160deg, #fff1f5 0%, #ffe4ec 55%, #fbcfe8 100%);
+      min-height: 100vh;
+      color: #4a152b;
       display: flex;
       justify-content: center;
+      align-items: flex-start;
     }
     .card {
       width: 100%;
       max-width: 560px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 16px;
+      background: rgba(255, 250, 252, 0.94);
+      border: 1.5px solid #f9a8d4;
+      border-radius: 22px;
       padding: 20px;
+      box-shadow: 0 14px 34px rgba(219, 39, 119, 0.14);
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
-    h1 { margin: 0; font-size: 1.25rem; }
-    .sub { margin: 0; color: #94a3b8; font-size: 0.875rem; }
+    h1 { margin: 0; font-size: 1.25rem; color: #9d174d; }
+    .sub { margin: 2px 0 0; color: #9d4b6c; font-size: 0.85rem; }
     .room-presets { display: flex; gap: 8px; }
     .room-presets button {
       flex: 1;
       padding: 10px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
-      font-weight: 600;
+      border-radius: 12px;
+      border: 1.5px solid #f472b6;
+      background: #fff5f8;
+      color: #9d174d;
+      font-weight: 700;
       cursor: pointer;
+      transition: all 0.18s ease;
     }
     .room-presets button.active {
-      background: #2563eb;
-      border-color: #3b82f6;
+      background: linear-gradient(135deg, #ec4899, #db2777);
+      border-color: #db2777;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.25);
     }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
     input {
       flex: 1;
       min-width: 180px;
       padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #f8fafc;
+      border-radius: 12px;
+      border: 1.5px solid #f9a8d4;
+      background: #ffffff;
+      color: #4a152b;
+      font-weight: 500;
+    }
+    input:focus {
+      outline: none;
+      border-color: #ec4899;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18);
     }
     button.action {
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       border: none;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .btn-call { background: #16a34a; color: #fff; }
-    .btn-hangup { background: #dc2626; color: #fff; }
-    .btn-mute { background: #334155; color: #fff; }
+    button.action:active { transform: scale(0.98); }
+    .btn-call {
+      background: linear-gradient(135deg, #f472b6, #ec4899);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(236, 72, 153, 0.24);
+    }
+    .btn-hangup {
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(225, 29, 72, 0.2);
+    }
+    .btn-mute {
+      background: #fce7f3;
+      color: #9d174d;
+      border: 1px solid #f9a8d4;
+    }
     .videos {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -70,19 +96,20 @@
     video {
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: #090d16;
-      border-radius: 12px;
+      background: #3b0d22;
+      border-radius: 14px;
       object-fit: cover;
-      border: 1px solid #334155;
+      border: 1.5px solid #f472b6;
     }
     .status {
       font-size: 0.85rem;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      color: #cbd5e1;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: #fff0f6;
+      border: 1.5px solid #fbcfe8;
+      color: #701a42;
       line-height: 1.45;
+      font-weight: 500;
     }
   </style>
 </head>
@@ -151,8 +178,8 @@
             "turn:free.expressturn.com:3478?transport=udp",
             "turn:free.expressturn.com:3478?transport=tcp"
           ],
-          username: "000000002111481043",
-          credential: "VY/JBMgFF0OCe/wrbI0bKGaluEg="
+          username: "000000002111481043",[span_3](start_span)[span_3](end_span)
+          credential: "VY/JBMgFF0OCe/wrbI0bKGaluEg=[span_4](start_span)"[span_4](end_span)
         },
 
         // TURN CADANGAN: Metered
@@ -346,5 +373,3 @@
   </script>
 </body>
 </html>
-
-
