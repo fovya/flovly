@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diary of Lyvia — Flovly</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-pink: #fff0f5;
+      --bg-pink-2: #ffe4ee;
+      --card-bg: #ffffff;
+      --surface-alt: #fffdfd;
+      --hover-soft: #ffe8f0;
+      --accent: #f24b88;
+      --accent-dark: #d83470;
+      --accent-soft: #fff5f8;
+      --text-main: #3d2430;
+      --text-muted: #8c6577;
+      --border-soft: #f7dce6;
+      --shadow: 0 12px 30px rgba(242, 75, 136, 0.12);
+    }
+
+    body.night-mode {
+      --bg-pink: #14080e;
+      --bg-pink-2: #220d17;
+      --card-bg: #241019;
+      --surface-alt: #2e1521;
+      --hover-soft: #3a1929;
+      --accent: #ff5c97;
+      --accent-dark: #ff8fb8;
+      --accent-soft: #2e1420;
+      --text-main: #fce7f3;
+      --text-muted: #c99ab0;
+      --border-soft: #472033;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, var(--bg-pink) 0%, var(--bg-pink-2) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 20px 16px 64px;
+      overflow-x: hidden;
+      transition: background 0.6s ease, color 0.6s ease;
+    }
+
+    /* Bintang Malam */
+    .night-stars-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+      display: none;
+    }
+
+    body.night-mode .night-stars-layer {
+      display: block;
+    }
+
+    .rising-star {
+      position: absolute;
+      bottom: -24px;
+      color: #ffb3d1;
+      opacity: 0;
+      user-select: none;
+      filter: drop-shadow(0 0 6px rgba(255, 143, 184, 0.65));
+      animation: riseStarUp linear forwards;
+    }
+
+    @keyframes riseStarUp {
+      0% { opacity: 0; transform: translate3d(0, 0, 0) scale(0.75); }
+      15% { opacity: 0.9; }
+      80% { opacity: 0.75; }
+      100% { opacity: 0; transform: translate3d(var(--drift-x, 18px), -112vh, 0) scale(1.15); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(242, 75, 136, 0.08);
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--hover-soft);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border-soft);
+      transition: background-color 0.6s ease, border-color 0.6s ease;
+    }
+
+    .brand-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.9rem;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    /* Layar Kunci */
+    .lock-screen {
+      margin-top: 24px;
+      text-align: center;
+    }
+
+    .lock-icon {
+      font-size: 2.2rem;
+      margin-bottom: 6px;
+    }
+
+    .lock-form {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+
+    .input-field,
+    .textarea-field,
+    .select-field {
+      width: 100%;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      background: var(--surface-alt);
+      outline: none;
+      transition: border-color 0.2s ease, background-color 0.4s ease;
+    }
+
+    .input-field:focus,
+    .textarea-field:focus,
+    .select-field:focus {
+      border-color: var(--accent);
+    }
+
+    .lock-input {
+      text-align: center;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ff629c 0%, var(--accent) 100%);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(242, 75, 136, 0.25);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .error-text {
+      color: #e11d48;
+      font-size: 0.82rem;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    /* Konten Diary */
+    .diary-content-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+      animation: popIn 0.28s ease-out;
+    }
+
+    .diary-content-wrap.is-unlocked {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Karakter Fatur di dalam Diary */
+    .fatur-diary-companion {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 12px 14px;
+      margin-bottom: 2px;
+      transition: border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .fatur-diary-companion.is-reacting {
+      border-color: var(--accent);
+      animation: companionPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes companionPop {
+      0% { transform: scale(0.98); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .fatur-diary-avatar-btn {
+      background: var(--card-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 4px 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .fatur-diary-svg {
+      width: 46px;
+      height: 54px;
+      display: block;
+    }
+
+    .fatur-diary-svg.is-hop {
+      animation: companionHop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes companionHop {
+      0% { transform: translateY(0) rotate(0deg); }
+      35% { transform: translateY(-6px) rotate(-5deg); }
+      70% { transform: translateY(1px) rotate(4deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+
+    .fatur-speech-box {
+      flex: 1;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 12px;
+    }
+
+    .fatur-speech-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-bottom: 2px;
+    }
+
+    .fatur-speech-text {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.4;
+      min-height: 22px;
+    }
+
+    .diary-form {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .who-switch {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .who-btn {
+      padding: 9px 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .who-btn.is-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    /* Banner Mode Lanjutkan Diary Lama */
+    .editing-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--hover-soft);
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .editing-banner.is-active {
+      display: flex;
+    }
+
+    .cancel-edit-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Grid Jenis Diary (Gaya Kotak Ikon 3 Kolom) */
+    .diary-type-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: -4px;
+    }
+
+    .diary-type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .diary-type-card {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 11px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-main);
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .diary-type-card:hover {
+      background: var(--hover-soft);
+    }
+
+    .diary-type-card:active {
+      transform: scale(0.95);
+    }
+
+    .diary-type-card.is-selected {
+      background: var(--hover-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(242, 75, 136, 0.14);
+    }
+
+    .diary-type-icon {
+      font-size: 1.3rem;
+      line-height: 1.1;
+    }
+
+    .diary-type-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .textarea-field {
+      min-height: 115px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .status-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .diary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .diary-entry {
+      background: var(--accent-soft);
+      border: 1px solid var(--border-soft);
+      border-left: 4px solid var(--accent);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .entry-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent-dark);
+      line-height: 1.35;
+    }
+
+    .entry-mood-badge {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-dark);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .entry-meta {
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .entry-body {
+      font-size: 0.92rem;
+      line-height: 1.55;
+      color: var(--text-main);
+      white-space: pre-line;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .entry-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .continue-entry-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .continue-entry-btn:hover {
+      background: var(--hover-soft);
+    }
+
+    .delete-entry-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .delete-entry-btn:hover {
+      color: #e11d48;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      padding: 16px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="night-stars-layer" id="nightStarsLayer" aria-hidden="true"></div>
+
+  <main class="container">
+    <nav class="top-nav">
+      <a href="./index.html" class="pill-btn">← Beranda</a>
+      <div class="nav-actions">
+        <button type="button" class="pill-btn" id="lockNowBtn" style="display: none;">🔒 Kunci</button>
+        <button type="button" class="pill-btn" id="themeToggleBtn">☀️ Pagi</button>
+      </div>
+    </nav>
+
+    <!-- Gerbang Sandi Khusus Fatur & Lyvia -->
+    <section class="card lock-screen" id="lockScreen">
+      <div class="lock-icon">📖</div>
+      <h1 class="brand-title">Diary of Lyvia</h1>
+      <p class="subtitle">Ruang cerita rahasia khusus Fatur &amp; Lyvia.<br />Masukkan sandi kita dulu yaa ♡</p>
+
+      <form class="lock-form" id="unlockForm">
+        <input
+          type="password"
+          id="passcodeInput"
+          class="input-field lock-input"
+          placeholder="Sandi rahasia..."
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="submit-btn">💖 Buka Diary</button>
+        <div class="error-text" id="lockErrorText"></div>
+      </form>
+    </section>
+
+    <!-- Halaman Utama Diary of Lyvia -->
+    <div class="diary-content-wrap" id="diaryContentWrap">
+      <section class="card">
+        <h1 class="brand-title">Diary of Lyvia</h1>
+        <p class="subtitle">Bisa nulis diary baru atau lanjutin catatan lama kapan saja ♡</p>
+
+        <form class="diary-form" id="diaryForm">
+          <!-- Karakter Fatur di dalam Diary -->
+          <div class="fatur-diary-companion" id="faturDiaryCompanion">
+            <button type="button" class="fatur-diary-avatar-btn" id="faturDiaryAvatarBtn" aria-label="Karakter Fatur">
+              <svg class="fatur-diary-svg" id="faturDiarySvg" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M18 28C18 17 24 12 32 12C40 12 46 17 46 28L44 22L38 18L32 21L26 18L20 22L18 28Z" fill="#202124" stroke="#141518" stroke-width="2" stroke-linejoin="round" />
+                <circle cx="32" cy="31" r="11.5" fill="#ffe0d6" stroke="#202124" stroke-width="2" />
+                <ellipse cx="24.5" cy="33.5" rx="2.6" ry="1.6" fill="#ff8fb8" opacity="0.75" />
+                <ellipse cx="39.5" cy="33.5" rx="2.6" ry="1.6" fill="#ff8fb8" opacity="0.75" />
+                <circle cx="28" cy="30.5" r="1.8" fill="#202124" />
+                <circle cx="36" cy="30.5" r="1.8" fill="#202124" />
+                <path d="M29.8 35.2C30.8 36.8 33.2 36.8 34.2 35.2" stroke="#202124" stroke-width="2" stroke-linecap="round" />
+                <path d="M21 53C21 47.5 25.5 45 32 45C38.5 45 43 47.5 43 53V61H21V53Z" fill="#1e2024" stroke="#111214" stroke-width="2" stroke-linejoin="round" />
+                <rect x="24.5" y="60" width="6.5" height="9" rx="2.5" fill="#e8cfa6" stroke="#202124" stroke-width="1.8" />
+                <rect x="33" y="60" width="6.5" height="9" rx="2.5" fill="#e8cfa6" stroke="#202124" stroke-width="1.8" />
+              </svg>
+            </button>
+            <div class="fatur-speech-box">
+              <div class="fatur-speech-name">Fatur</div>
+              <div class="fatur-speech-text" id="faturSpeechText">Aku nungguin cerita kamu di sini cayang ♡</div>
+            </div>
+          </div>
+
+          <div class="who-switch">
+            <button type="button" class="who-btn is-active" id="authorLyviaBtn" data-author="Lyvia 💕">Lyvia 💕</button>
+            <button type="button" class="who-btn" id="authorFaturBtn" data-author="Fatur ✨">Fatur ✨</button>
+          </div>
+
+          <div class="editing-banner" id="editingBanner">
+            <span id="editingBannerText">✏️ Melanjutkan diary lama...</span>
+            <button type="button" class="cancel-edit-btn" id="cancelEditBtn">+ Diary Baru</button>
+          </div>
+
+          <div class="diary-type-label">Pilih jenis diary hari ini:</div>
+          <div class="diary-type-grid" id="diaryTypeGrid">
+            <button type="button" class="diary-type-card is-selected" data-type="Daily Story">
+              <span class="diary-type-icon">📖</span>
+              <span class="diary-type-name">Daily Story</span>
+            </button>
+            <button type="button" class="diary-type-card" data-type="Kangen Fatur">
+              <span class="diary-type-icon">🥺</span>
+              <span class="diary-type-name">Kangen Fatur</span>
+            </button>
+            <button type="button" class="diary-type-card" data-type="Gratitude">
+              <span class="diary-type-icon">🩷</span>
+              <span class="diary-type-name">Gratitude</span>
+            </button>
+            <button type="button" class="diary-type-card" data-type="Brain Dump">
+              <span class="diary-type-icon">💭</span>
+              <span class="diary-type-name">Brain Dump</span>
+            </button>
+            <button type="button" class="diary-type-card" data-type="Self-Care">
+              <span class="diary-type-icon">🪞</span>
+              <span class="diary-type-name">Self-Care</span>
+            </button>
+            <button type="button" class="diary-type-card" data-type="Favorites">
+              <span class="diary-type-icon">🍵</span>
+              <span class="diary-type-name">Favorites</span>
+            </button>
+            <button type="button" class="diary-type-card" data-type="Wishlist Kita">
+              <span class="diary-type-icon">✨</span>
+              <span class="diary-type-name">Wishlist Kita</span>
+            </button>
+            <button type="button" class="diary-type-card" data-type="Ngambek / Mood">
+              <span class="diary-type-icon">🌧️</span>
+              <span class="diary-type-name">Ngambek / Mood</span>
+            </button>
+            <button type="button" class="diary-type-card" data-type="Random Sweet">
+              <span class="diary-type-icon">🌸</span>
+              <span class="diary-type-name">Random Sweet</span>
+            </button>
+          </div>
+
+          <input
+            type="text"
+            id="diaryTitleInput"
+            class="input-field"
+            placeholder="Judul cerita (mis. Hari ini kangen banget)..."
+            maxlength="80"
+            required
+          />
+
+          <select id="diaryMoodSelect" class="select-field">
+            <option value="🥰 Happy">🥰 Happy</option>
+            <option value="🥺 Kangen">🥺 Kangen</option>
+            <option value="🌸 Tenang &amp; Bersyukur">🌸 Tenang &amp; Bersyukur</option>
+            <option value="🍵 Pengen Matcha / Sushi">🍵 Pengen Matcha / Sushi</option>
+            <option value="🌧️ Lagi Capek / Melow">🌧️ Lagi Capek / Melow</option>
+          </select>
+
+          <textarea
+            id="diaryBodyInput"
+            class="textarea-field"
+            placeholder="Ceritain semuanya di sini..."
+            maxlength="2000"
+            required
+          ></textarea>
+
+          <button type="submit" class="submit-btn" id="saveDiaryBtn">💌 Simpan ke Diary</button>
+          <div class="status-text" id="diaryStatusText"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 class="brand-title" style="font-size: 1.55rem;">Lembaran Cerita Kita</h2>
+        <p class="subtitle" id="diaryCountSubtitle">Memuat catatan...</p>
+        <div class="diary-list" id="diaryList"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // --- Tema Otomatis Pagi / Malam ---
+    const nightStarsLayer = document.getElementById("nightStarsLayer");
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const starGlyphs = ["✦", "✧", "⋆", "✨"];
+    let risingStarInterval = null;
+    let manualThemeOverride = null;
+
+    function spawnRisingStar() {
+      if (!nightStarsLayer || !document.body.classList.contains("night-mode")) return;
+      const star = document.createElement("span");
+      star.className = "rising-star";
+      star.textContent = starGlyphs[Math.floor(Math.random() * starGlyphs.length)];
+      star.style.left = `${4 + Math.random() * 92}vw`;
+      star.style.fontSize = `${11 + Math.random() * 9}px`;
+      star.style.setProperty("--drift-x", `${(Math.random() - 0.5) * 60}px`);
+      const duration = 4.2 + Math.random() * 3.4;
+      star.style.animationDuration = `${duration}s`;
+      nightStarsLayer.appendChild(star);
+      setTimeout(() => star.remove(), (duration + 0.3) * 1000);
+    }
+
+    function applyTheme(isNight) {
+      document.body.classList.toggle("night-mode", isNight);
+      themeToggleBtn.textContent = isNight ? "🌙 Malam" : "☀️ Pagi";
+      if (isNight) {
+        if (!risingStarInterval) {
+          spawnRisingStar();
+          risingStarInterval = setInterval(spawnRisingStar, 1100);
+        }
+      } else {
+        clearInterval(risingStarInterval);
+        risingStarInterval = null;
+        nightStarsLayer.innerHTML = "";
+      }
+    }
+
+    function checkAutoTheme() {
+      if (manualThemeOverride !== null) return;
+      const hour = new Date().getHours();
+      applyTheme(hour >= 18 || hour < 6);
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+      manualThemeOverride = !document.body.classList.contains("night-mode");
+      applyTheme(manualThemeOverride);
+    });
+
+    checkAutoTheme();
+    setInterval(checkAutoTheme, 60000);
+
+    // --- Kunci Akses Khusus ("flovy") ---
+    const SECRET_PASSCODE = "flovy";
+    const AUTH_SESSION_KEY = "flovly_diary_unlocked";
+    const DB_URL = "https://flofy-notes-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    const lockScreen = document.getElementById("lockScreen");
+    const diaryContentWrap = document.getElementById("diaryContentWrap");
+    const unlockForm = document.getElementById("unlockForm");
+    const passcodeInput = document.getElementById("passcodeInput");
+    const lockErrorText = document.getElementById("lockErrorText");
+    const lockNowBtn = document.getElementById("lockNowBtn");
+
+    function setUnlockedState(unlocked) {
+      if (unlocked) {
+        lockScreen.style.display = "none";
+        diaryContentWrap.classList.add("is-unlocked");
+        lockNowBtn.style.display = "inline-block";
+        loadDiaryEntries();
+      } else {
+        lockScreen.style.display = "block";
+        diaryContentWrap.classList.remove("is-unlocked");
+        lockNowBtn.style.display = "none";
+      }
+    }
+
+    unlockForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const entered = passcodeInput.value.trim().toLowerCase();
+      if (entered === SECRET_PASSCODE) {
+        sessionStorage.setItem(AUTH_SESSION_KEY, "true");
+        lockErrorText.textContent = "";
+        passcodeInput.value = "";
+        setUnlockedState(true);
+      } else {
+        lockErrorText.textContent = "Sandi belum tepat, coba ingat-ingat lagi yaa ♡";
+      }
+    });
+
+    lockNowBtn.addEventListener("click", () => {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+      setUnlockedState(false);
+    });
+
+    // --- Elemen Form & Karakter Fatur ---
+    const authorLyviaBtn = document.getElementById("authorLyviaBtn");
+    const authorFaturBtn = document.getElementById("authorFaturBtn");
+    const diaryTypeCards = Array.from(document.querySelectorAll(".diary-type-card"));
+    const editingBanner = document.getElementById("editingBanner");
+    const editingBannerText = document.getElementById("editingBannerText");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+    const diaryForm = document.getElementById("diaryForm");
+    const diaryTitleInput = document.getElementById("diaryTitleInput");
+    const diaryMoodSelect = document.getElementById("diaryMoodSelect");
+    const diaryBodyInput = document.getElementById("diaryBodyInput");
+    const saveDiaryBtn = document.getElementById("saveDiaryBtn");
+    const diaryStatusText = document.getElementById("diaryStatusText");
+    const diaryCountSubtitle = document.getElementById("diaryCountSubtitle");
+    const diaryList = document.getElementById("diaryList");
+
+    const faturDiaryCompanion = document.getElementById("faturDiaryCompanion");
+    const faturDiaryAvatarBtn = document.getElementById("faturDiaryAvatarBtn");
+    const faturDiarySvg = document.getElementById("faturDiarySvg");
+    const faturSpeechText = document.getElementById("faturSpeechText");
+
+    let selectedAuthor = "Lyvia 💕";
+    let selectedDiaryType = "Daily Story";
+    let editingDiaryId = null;
+
+    const writingLines = [
+      "kamu nulis apa cayang?",
+      "lagi ngomongin siapa kamu itu cayang?",
+      "panjang banget cayang"
+    ];
+
+    const savedLines = [
+      "iya sayang makasih ya udah nulis di sini",
+      "iloveyou sayang"
+    ];
+
+    let writingLineIdx = 0;
+    let lastTypingTrigger = 0;
+
+    function pulseFaturCompanion(message, withHeart = false) {
+      faturSpeechText.textContent = message;
+
+      faturDiaryCompanion.classList.remove("is-reacting");
+      void faturDiaryCompanion.offsetWidth;
+      faturDiaryCompanion.classList.add("is-reacting");
+
+      faturDiarySvg.classList.remove("is-hop");
+      void faturDiarySvg.offsetWidth;
+      faturDiarySvg.classList.add("is-hop");
+
+      if (withHeart) {
+        const heart = document.createElement("div");
+        heart.textContent = "💖";
+        heart.style.position = "fixed";
+        heart.style.left = "50%";
+        heart.style.bottom = "90px";
+        heart.style.transform = "translateX(-50%)";
+        heart.style.fontSize = "1.5rem";
+        heart.style.pointerEvents = "none";
+        heart.style.zIndex = "999";
+        heart.style.transition = "all 1s ease-out";
+        document.body.appendChild(heart);
+
+        requestAnimationFrame(() => {
+          heart.style.bottom = "190px";
+          heart.style.opacity = "0";
+        });
+        setTimeout(() => heart.remove(), 1100);
+      }
+    }
+
+    function handleLyviaTyping() {
+      if (!selectedAuthor.toLowerCase().includes("lyvia")) return;
+
+      const currentText = diaryBodyInput.value.trim();
+      const now = Date.now();
+
+      if (currentText.length >= 90 && now - lastTypingTrigger > 1800) {
+        lastTypingTrigger = now;
+        pulseFaturCompanion("panjang banget cayang");
+        return;
+      }
+
+      if (now - lastTypingTrigger > 1600) {
+        lastTypingTrigger = now;
+        const line = writingLines[writingLineIdx % writingLines.length];
+        writingLineIdx += 1;
+        pulseFaturCompanion(line);
+      }
+    }
+
+    function triggerAfterSaveReaction() {
+      pulseFaturCompanion(savedLines[0], true);
+      setTimeout(() => {
+        pulseFaturCompanion(`${savedLines[0]} • ${savedLines[1]}`, true);
+      }, 1500);
+    }
+
+    diaryTitleInput.addEventListener("input", handleLyviaTyping);
+    diaryBodyInput.addEventListener("input", handleLyviaTyping);
+
+    faturDiaryAvatarBtn.addEventListener("click", () => {
+      const line = writingLines[writingLineIdx % writingLines.length];
+      writingLineIdx += 1;
+      pulseFaturCompanion(line);
+    });
+
+    function selectAuthor(authorName) {
+      selectedAuthor = authorName;
+      authorLyviaBtn.classList.toggle("is-active", authorName === "Lyvia 💕");
+      authorFaturBtn.classList.toggle("is-active", authorName === "Fatur ✨");
+    }
+
+    authorLyviaBtn.addEventListener("click", () => selectAuthor("Lyvia 💕"));
+    authorFaturBtn.addEventListener("click", () => selectAuthor("Fatur ✨"));
+
+    function setDiaryType(typeName) {
+      selectedDiaryType = typeName;
+      diaryTypeCards.forEach((card) => {
+        card.classList.toggle("is-selected", card.dataset.type === typeName);
+      });
+    }
+
+    diaryTypeCards.forEach((card) => {
+      card.addEventListener("click", () => {
+        setDiaryType(card.dataset.type || "Daily Story");
+        handleLyviaTyping();
+      });
+    });
+
+    function startContinueEntry(item) {
+      editingDiaryId = item.id;
+      diaryTitleInput.value = item.title || "";
+      diaryBodyInput.value = item.content || "";
+      if (item.mood) diaryMoodSelect.value = item.mood;
+      setDiaryType(item.diaryType || "Daily Story");
+      if (item.author) selectAuthor(item.author);
+
+      editingBanner.classList.add("is-active");
+      editingBannerText.textContent = `✏️ Melanjutkan: "${item.title || "Catatan Lama"}"`;
+      saveDiaryBtn.textContent = "💾 Simpan Lanjutan Diary";
+      pulseFaturCompanion("kamu nulis apa cayang? lanjutin aja ya aku temenin ♡");
+      diaryForm.scrollIntoView({ behavior: "smooth", block: "start" });
+      diaryBodyInput.focus();
+    }
+
+    function resetToNewEntryMode() {
+      editingDiaryId = null;
+      diaryTitleInput.value = "";
+      diaryBodyInput.value = "";
+      setDiaryType("Daily Story");
+      editingBanner.classList.remove("is-active");
+      saveDiaryBtn.textContent = "💌 Simpan ke Diary";
+      diaryStatusText.textContent = "";
+    }
+
+    cancelEditBtn.addEventListener("click", resetToNewEntryMode);
+
+    function formatDiaryDate(ts) {
+      return new Date(ts).toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    async function loadDiaryEntries() {
+      try {
+        const res = await fetch(`${DB_URL}/diary.json`);
+        const data = await res.json();
+
+        diaryList.innerHTML = "";
+
+        if (!data || typeof data !== "object") {
+          diaryCountSubtitle.textContent = "Belum ada lembaran cerita";
+          diaryList.innerHTML = `<div class="empty-state">Belum ada catatan di Diary of Lyvia. Yuk tulis cerita pertama kalian! ♡</div>`;
+          return;
+        }
+
+        const items = Object.entries(data)
+          .map(([id, val]) => ({ id, ...val }))
+          .filter((item) => item && item.title && item.content)
+          .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+
+        diaryCountSubtitle.textContent = `${items.length} cerita tersimpan berdua`;
+
+        if (!items.length) {
+          diaryList.innerHTML = `<div class="empty-state">Belum ada catatan di Diary of Lyvia. Yuk tulis cerita pertama kalian! ♡</div>`;
+          return;
+        }
+
+        items.forEach((item) => {
+          const article = document.createElement("article");
+          article.className = "diary-entry";
+
+          const top = document.createElement("div");
+          top.className = "entry-top";
+
+          const titleEl = document.createElement("div");
+          titleEl.className = "entry-title";
+          titleEl.textContent = item.title;
+
+          const moodEl = document.createElement("span");
+          moodEl.className = "entry-mood-badge";
+          moodEl.textContent = item.mood || "🥰 Happy";
+
+          top.appendChild(titleEl);
+          top.appendChild(moodEl);
+
+          const typeLabel = item.diaryType || "Daily Story";
+          const metaEl = document.createElement("div");
+          metaEl.className = "entry-meta";
+          const timeStamp = item.updatedAt || item.createdAt || Date.now();
+          const prefix = item.updatedAt ? "Dilanjutkan" : "Ditulis";
+          metaEl.textContent = `🏷️ ${typeLabel} • ${item.author || "Lyvia 💕"} • ${prefix} ${formatDiaryDate(timeStamp)}`;
+
+          const bodyEl = document.createElement("div");
+          bodyEl.className = "entry-body";
+          bodyEl.textContent = item.content;
+
+          const footerEl = document.createElement("div");
+          footerEl.className = "entry-footer";
+
+          const continueBtn = document.createElement("button");
+          continueBtn.type = "button";
+          continueBtn.className = "continue-entry-btn";
+          continueBtn.textContent = "✏️ Lanjutkan";
+          continueBtn.addEventListener("click", () => startContinueEntry(item));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "delete-entry-btn";
+          delBtn.textContent = "Hapus";
+          delBtn.addEventListener("click", async () => {
+            if (!confirm("Hapus catatan diary ini?")) return;
+            await fetch(`${DB_URL}/diary/${encodeURIComponent(item.id)}.json`, {
+              method: "DELETE"
+            });
+            if (editingDiaryId === item.id) {
+              resetToNewEntryMode();
+            }
+            loadDiaryEntries();
+          });
+
+          footerEl.appendChild(continueBtn);
+          footerEl.appendChild(delBtn);
+
+          article.appendChild(top);
+          article.appendChild(metaEl);
+          article.appendChild(bodyEl);
+          article.appendChild(footerEl);
+          diaryList.appendChild(article);
+        });
+      } catch (err) {
+        diaryCountSubtitle.textContent = "Gagal memuat catatan";
+        diaryList.innerHTML = `<div class="empty-state">Koneksi lagi lambat, coba muat ulang halaman ya.</div>`;
+      }
+    }
+
+    diaryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const title = diaryTitleInput.value.trim();
+      const content = diaryBodyInput.value.trim();
+      const mood = diaryMoodSelect.value;
+      if (!title || !content) return;
+
+      saveDiaryBtn.disabled = true;
+      diaryStatusText.textContent = editingDiaryId
+        ? "Menyimpan lanjutan cerita..."
+        : "Menyimpan cerita kita...";
+
+      try {
+        if (editingDiaryId) {
+          const res = await fetch(`${DB_URL}/diary/${encodeURIComponent(editingDiaryId)}.json`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title,
+              author: selectedAuthor,
+              diaryType: selectedDiaryType,
+              mood,
+              content,
+              updatedAt: Date.now()
+            })
+          });
+          if (!res.ok) throw new Error("Gagal mengupdate diary");
+          resetToNewEntryMode();
+          diaryStatusText.textContent = "Lanjutan diary berhasil disimpan ♡";
+        } else {
+          const res = await fetch(`${DB_URL}/diary.json`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title,
+              author: selectedAuthor,
+              diaryType: selectedDiaryType,
+              mood,
+              content,
+              createdAt: Date.now()
+            })
+          });
+          const result = await res.json();
+          if (!res.ok || !result || !result.name) throw new Error("Gagal menyimpan diary");
+          diaryTitleInput.value = "";
+          diaryBodyInput.value = "";
+          setDiaryType("Daily Story");
+          diaryStatusText.textContent = "Tersimpan di Diary of Lyvia ♡";
+        }
+
+        triggerAfterSaveReaction();
+        await loadDiaryEntries();
+      } catch (err) {
+        diaryStatusText.textContent = "Gagal menyimpan, coba lagi ya.";
+      } finally {
+        saveDiaryBtn.disabled = false;
+      }
+    });
+
+    setUnlockedState(sessionStorage.getItem(AUTH_SESSION_KEY) === "true");
+  </script>
+</body>
+</html>
