@@ -281,6 +281,7 @@
     let facingMode = "user";
     let pendingCandidates = [];
     let isMakingOffer = false;
+    let isSettingInitialOffer = false;
     let unsubRoom = null;
     let unsubWatchOffer = null;
     let unsubCallerCandidates = null;
@@ -302,14 +303,16 @@
     }
 
     async function getIceServers() {
-      const fallbackServers = [
+      const baseTurnServers = [
         { urls: "stun:stun.l.google.com:19302" },
         {
           urls: [
             "turn:global.relay.metered.ca:80",
             "turn:global.relay.metered.ca:80?transport=tcp",
             "turns:global.relay.metered.ca:443?transport=tcp"
-          ]
+          ],
+          username: METERED_API_KEY,
+          credential: METERED_API_KEY
         }
       ];
 
@@ -317,12 +320,16 @@
         const res = await fetch(
           `https://${METERED_APP_DOMAIN}/api/v1/turns?apiKey=${METERED_API_KEY}`
         );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) return baseTurnServers;
         const data = await res.json();
-        return Array.isArray(data) && data.length > 0 ? data : fallbackServers;
-      } catch (err) {
-        console.warn("Fallback ke TURN server langsung:", err);
-        return fallbackServers;
+        if (!Array.isArray(data) || data.length === 0) return baseTurnServers;
+        return data.map((item) => ({
+          urls: item.urls,
+          ...(item.username ? { username: item.username } : {}),
+          ...(item.credential ? { credential: item.credential } : {})
+        }));
+      } catch (_) {
+        return baseTurnServers;
       }
     }
 
@@ -401,7 +408,7 @@
       };
 
       pc.onnegotiationneeded = async () => {
-        if (!pc || pc.signalingState !== "stable" || isMakingOffer) return;
+        if (!pc || pc.signalingState !== "stable" || isMakingOffer || isSettingInitialOffer) return;
         try {
           isMakingOffer = true;
           const offer = await pc.createOffer();
@@ -461,6 +468,7 @@
       try {
         currentRoomId = getRoomId();
         isCaller = true;
+        isSettingInitialOffer = true;
         setStatus("Menyiapkan perangkat...");
 
         const roomRef = ref(db, `calls/${currentRoomId}`);
@@ -468,7 +476,6 @@
         await setupLocalMedia(withVideo);
         await createPeerConnection(roomRef);
 
-        isMakingOffer = true;
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
 
@@ -477,7 +484,7 @@
           withVideo,
           createdAt: Date.now()
         });
-        isMakingOffer = false;
+        isSettingInitialOffer = false;
 
         setStatus("Menunggu lawan bicara menjawab...");
         startVoiceBtn.disabled = true;
@@ -503,9 +510,10 @@
         });
         unsubRoom = () => off(roomRef, "value", roomListener);
       } catch (err) {
+        isSettingInitialOffer = false;
         isMakingOffer = false;
         console.error(err);
-        setStatus("Gagal memulai panggilan");
+        setStatus(`Gagal memulai panggilan: ${err?.message || "cek izin media"}`);
         await hangup(false);
       }
     }
@@ -557,7 +565,7 @@
         unsubRoom = () => off(roomRef, "value", roomListener);
       } catch (err) {
         console.error(err);
-        setStatus("Gagal menjawab panggilan");
+        setStatus(`Gagal menjawab panggilan: ${err?.message || "cek izin media"}`);
         await hangup(false);
       }
     }
@@ -624,6 +632,7 @@
 
       pendingCandidates = [];
       isMakingOffer = false;
+      isSettingInitialOffer = false;
 
       if (pc) {
         pc.close();
