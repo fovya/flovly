@@ -233,6 +233,7 @@
       ref,
       set,
       get,
+      update,
       onValue,
       push,
       onChildAdded,
@@ -240,19 +241,18 @@
       off
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // 1. Ganti nilai di bawah ini dengan konfigurasi Firebase Realtime Database proyek Flovly kamu
     const FIREBASE_CONFIG = {
-      apiKey: "ISI_FIREBASE_API_KEY",
-      authDomain: "ISI_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://ISI_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "ISI_PROJECT_ID",
-      storageBucket: "ISI_PROJECT_ID.appspot.com",
-      messagingSenderId: "ISI_MESSAGING_SENDER_ID",
-      appId: "ISI_APP_ID"
+      apiKey: "AIzaSyAgGAyioTPWnDs7PPgGgObu9pxfI_iHV5w",
+      authDomain: "flofy-notes.firebaseapp.com",
+      databaseURL: "https://flofy-notes-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "flofy-notes",
+      storageBucket: "flofy-notes.firebasestorage.app",
+      messagingSenderId: "269635490126",
+      appId: "1:269635490126:web:d607db33af8c30abb40e1f",
+      measurementId: "G-LFZEJ8TFKE"
     };
 
-    // 2. Konfigurasi TURN Server Metered milikmu
-    const METERED_APP_DOMAIN = "flovya-call.metered.live"; // Sesuaikan jika nama app Metered berbeda[span_2](start_span)[span_2](end_span)
+    const METERED_APP_DOMAIN = "flovya-call.metered.live";
     const METERED_API_KEY = "89687c57a14544287d65dc438e22d69abf20";
 
     const app = initializeApp(FIREBASE_CONFIG);
@@ -279,11 +279,13 @@
     let currentRoomId = null;
     let isCaller = false;
     let facingMode = "user";
+    let pendingCandidates = [];
+    let isMakingOffer = false;
     let unsubRoom = null;
+    let unsubWatchOffer = null;
     let unsubCallerCandidates = null;
     let unsubCalleeCandidates = null;
 
-    // Ambil kode room dari parameter URL ?room=... jika ada
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("room")) {
       roomInput.value = urlParams.get("room");
@@ -324,6 +326,18 @@
       }
     }
 
+    async function flushPendingCandidates() {
+      if (!pc || !pc.remoteDescription) return;
+      while (pendingCandidates.length > 0) {
+        const candidateData = pendingCandidates.shift();
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(candidateData));
+        } catch (e) {
+          console.warn("Gagal menambah ICE candidate antrean:", e);
+        }
+      }
+    }
+
     async function setupLocalMedia(withVideo) {
       if (localStream) {
         localStream.getTracks().forEach((t) => t.stop());
@@ -357,6 +371,7 @@
     }
 
     async function createPeerConnection(roomRef) {
+      pendingCandidates = [];
       const iceServers = await getIceServers();
       pc = new RTCPeerConnection({ iceServers });
       remoteStream = new MediaStream();
@@ -368,7 +383,9 @@
 
       pc.ontrack = (event) => {
         event.streams[0]?.getTracks().forEach((track) => {
-          remoteStream.addTrack(track);
+          if (!remoteStream.getTracks().some((t) => t.id === track.id)) {
+            remoteStream.addTrack(track);
+          }
         });
       };
 
@@ -383,7 +400,25 @@
         }
       };
 
+      pc.onnegotiationneeded = async () => {
+        if (!pc || pc.signalingState !== "stable" || isMakingOffer) return;
+        try {
+          isMakingOffer = true;
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await update(roomRef, {
+            offer: { type: pc.localDescription.type, sdp: pc.localDescription.sdp },
+            answer: null
+          });
+        } catch (e) {
+          console.warn("Gagal renegosiasi:", e);
+        } finally {
+          isMakingOffer = false;
+        }
+      };
+
       pc.onconnectionstatechange = () => {
+        if (!pc) return;
         if (pc.connectionState === "connected") {
           setStatus("Terhubung");
         } else if (pc.connectionState === "connecting") {
@@ -400,12 +435,15 @@
 
       const listener = onChildAdded(remoteCandidatesRef, async (snap) => {
         const candidateData = snap.val();
-        if (candidateData && pc && pc.remoteDescription) {
+        if (!candidateData) return;
+        if (pc && pc.remoteDescription) {
           try {
             await pc.addIceCandidate(new RTCIceCandidate(candidateData));
           } catch (e) {
             console.warn("Gagal menambah ICE candidate:", e);
           }
+        } else {
+          pendingCandidates.push(candidateData);
         }
       });
 
@@ -430,6 +468,7 @@
         await setupLocalMedia(withVideo);
         await createPeerConnection(roomRef);
 
+        isMakingOffer = true;
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
 
@@ -438,6 +477,7 @@
           withVideo,
           createdAt: Date.now()
         });
+        isMakingOffer = false;
 
         setStatus("Menunggu lawan bicara menjawab...");
         startVoiceBtn.disabled = true;
@@ -445,13 +485,25 @@
 
         const roomListener = onValue(roomRef, async (snapshot) => {
           const data = snapshot.val();
-          if (data?.answer && pc && !pc.currentRemoteDescription) {
+          if (!data || !pc) return;
+
+          if (!isCaller && data.offer && pc.signalingState === "stable") {
+            await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+            await flushPendingCandidates();
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            await update(roomRef, {
+              answer: { type: answer.type, sdp: answer.sdp }
+            });
+          } else if (data.answer && pc.signalingState === "have-local-offer") {
             setStatus("Menghubungkan suara/video...");
             await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+            await flushPendingCandidates();
           }
         });
         unsubRoom = () => off(roomRef, "value", roomListener);
       } catch (err) {
+        isMakingOffer = false;
         console.error(err);
         setStatus("Gagal memulai panggilan");
         await hangup(false);
@@ -476,18 +528,33 @@
         await createPeerConnection(roomRef);
 
         await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        await flushPendingCandidates();
         const answer = await pc.createAnswer();
         await pc.setLocalDescription(answer);
 
-        await set(ref(db, `calls/${currentRoomId}/answer`), {
-          type: answer.type,
-          sdp: answer.sdp
+        await update(roomRef, {
+          answer: { type: answer.type, sdp: answer.sdp }
         });
 
         setStatus("Menghubungkan suara/video...");
         answerCallBtn.disabled = true;
         startVoiceBtn.disabled = true;
         startVideoBtn.disabled = true;
+
+        const roomListener = onValue(roomRef, async (snapshot) => {
+          const updated = snapshot.val();
+          if (!updated || !pc) return;
+          if (updated.offer && pc.signalingState === "stable") {
+            await pc.setRemoteDescription(new RTCSessionDescription(updated.offer));
+            await flushPendingCandidates();
+            const nextAnswer = await pc.createAnswer();
+            await pc.setLocalDescription(nextAnswer);
+            await update(roomRef, {
+              answer: { type: nextAnswer.type, sdp: nextAnswer.sdp }
+            });
+          }
+        });
+        unsubRoom = () => off(roomRef, "value", roomListener);
       } catch (err) {
         console.error(err);
         setStatus("Gagal menjawab panggilan");
@@ -555,6 +622,9 @@
       if (unsubCallerCandidates) { unsubCallerCandidates(); unsubCallerCandidates = null; }
       if (unsubCalleeCandidates) { unsubCalleeCandidates(); unsubCalleeCandidates = null; }
 
+      pendingCandidates = [];
+      isMakingOffer = false;
+
       if (pc) {
         pc.close();
         pc = null;
@@ -577,7 +647,7 @@
 
       startVoiceBtn.disabled = false;
       startVideoBtn.disabled = false;
-      answerCallBtn.disabled = false;
+      answerCallBtn.disabled = true;
       toggleMicBtn.disabled = true;
       toggleCamBtn.disabled = true;
       switchCamBtn.disabled = true;
@@ -585,17 +655,30 @@
       toggleMicBtn.textContent = "🎙️ Mic Aktif";
       toggleCamBtn.textContent = "📷 Kamera Mati";
       setStatus("Panggilan selesai");
+      watchRoomOffer();
     }
 
-    // Pantau panggilan masuk pada room yang aktif
-    const watchRoomId = getRoomId();
-    const watchRef = ref(db, `calls/${watchRoomId}/offer`);
-    onValue(watchRef, (snap) => {
-      if (snap.exists() && !pc) {
-        answerCallBtn.disabled = false;
-        setStatus("Ada panggilan masuk — tekan Jawab Panggilan");
+    function watchRoomOffer() {
+      if (unsubWatchOffer) {
+        unsubWatchOffer();
+        unsubWatchOffer = null;
       }
-    });
+      const watchRoomId = getRoomId();
+      const watchRef = ref(db, `calls/${watchRoomId}/offer`);
+      const listener = onValue(watchRef, (snap) => {
+        if (snap.exists() && !pc) {
+          answerCallBtn.disabled = false;
+          setStatus("Ada panggilan masuk — tekan Jawab Panggilan");
+        } else if (!snap.exists() && !pc) {
+          answerCallBtn.disabled = true;
+          setStatus("Siap memulai panggilan");
+        }
+      });
+      unsubWatchOffer = () => off(watchRef, "value", listener);
+    }
+
+    watchRoomOffer();
+    roomInput.addEventListener("change", watchRoomOffer);
 
     copyLinkBtn.addEventListener("click", async () => {
       const shareUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(getRoomId())}`;
