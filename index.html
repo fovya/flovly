@@ -1505,6 +1505,106 @@
       letter-spacing: 0.03em;
     }
 
+    /* --- Backsound Overlay & Tombol Musik (Pojok Kiri Atas) --- */
+    #welcomeAudioOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(255, 240, 245, 0.88);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      animation: popIn 0.25s ease-out;
+    }
+
+    body.night-mode #welcomeAudioOverlay {
+      background: rgba(20, 8, 14, 0.9);
+    }
+
+    #welcomeAudioOverlay.show {
+      display: flex;
+    }
+
+    .welcome-card {
+      max-width: 300px;
+      width: 100%;
+      text-align: center;
+      padding: 26px 20px;
+      border-radius: 24px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--accent);
+      box-shadow: var(--shadow);
+      color: var(--text-main);
+    }
+
+    .welcome-note {
+      font-size: 30px;
+      color: var(--accent);
+      margin-bottom: 6px;
+      animation: pulseMusicNote 1.4s infinite ease-in-out;
+    }
+
+    .welcome-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 1.45rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .welcome-sub {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    #musicToggleBtn {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 960;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 999px;
+      background: var(--badge-bg);
+      backdrop-filter: blur(8px);
+      color: var(--accent-dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(242, 75, 136, 0.16);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.25s ease, border-color 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #musicToggleBtn:hover {
+      background: var(--hover-soft);
+    }
+
+    #musicToggleBtn:active {
+      transform: scale(0.94);
+    }
+
+    #musicToggleBtn.playing {
+      border-color: var(--accent);
+    }
+
+    #musicToggleBtn.playing #musicIcon {
+      display: inline-block;
+      animation: pulseMusicNote 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseMusicNote {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+
     footer {
       position: relative;
       z-index: 2;
@@ -1533,6 +1633,24 @@
 </head>
 <body>
   <div class="night-stars-layer" id="nightStarsLayer" aria-hidden="true"></div>
+
+  <!-- Backsound Player: About You - The 1975 -->
+  <audio id="lyviaBacksound" src="about-you.mp3" autoplay loop preload="auto"></audio>
+
+  <!-- Welcome Overlay (muncul otomatis hanya jika browser HP memblokir autoplay) -->
+  <div id="welcomeAudioOverlay" role="button" tabindex="0" aria-label="Masuk dan putar musik">
+    <div class="welcome-card">
+      <div class="welcome-note">♪</div>
+      <p class="welcome-title">Fatur &amp; Lyvia ✨</p>
+      <p class="welcome-sub">Ketuk layar di mana saja untuk masuk &amp; putar lagu <i>About You</i> ♡</p>
+    </div>
+  </div>
+
+  <!-- Tombol Kontrol Musik di Pojok Kiri Atas -->
+  <button id="musicToggleBtn" type="button" aria-label="Matikan atau lanjutkan musik" title="About You - The 1975">
+    <span id="musicIcon">❚❚</span>
+    <span id="musicLabel">Matikan Musik</span>
+  </button>
 
   <main class="container">
     <section class="card">
@@ -3370,6 +3488,66 @@
 
     loadNotes();
     updateVisitorCount();
+
+    // --- Backsound Otomatis: About You - The 1975 ---
+    const bgAudio = document.getElementById("lyviaBacksound");
+    const welcomeAudioOverlay = document.getElementById("welcomeAudioOverlay");
+    const musicToggleBtn = document.getElementById("musicToggleBtn");
+    const musicIcon = document.getElementById("musicIcon");
+    const musicLabel = document.getElementById("musicLabel");
+
+    if (bgAudio && musicToggleBtn) {
+      bgAudio.volume = 0.5;
+
+      function syncMusicUI(isPlaying) {
+        if (isPlaying) {
+          musicToggleBtn.classList.add("playing");
+          musicIcon.textContent = "❚❚";
+          musicLabel.textContent = "Matikan Musik";
+        } else {
+          musicToggleBtn.classList.remove("playing");
+          musicIcon.textContent = "▶";
+          musicLabel.textContent = "Putar Musik";
+        }
+      }
+
+      async function startBacksound() {
+        try {
+          await bgAudio.play();
+          syncMusicUI(true);
+          if (welcomeAudioOverlay) welcomeAudioOverlay.classList.remove("show");
+        } catch (err) {
+          syncMusicUI(false);
+          if (welcomeAudioOverlay) welcomeAudioOverlay.classList.add("show");
+        }
+      }
+
+      window.addEventListener("load", startBacksound);
+      startBacksound();
+
+      if (welcomeAudioOverlay) {
+        welcomeAudioOverlay.addEventListener("click", startBacksound);
+        welcomeAudioOverlay.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            startBacksound();
+          }
+        });
+      }
+
+      musicToggleBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        if (bgAudio.paused) {
+          await startBacksound();
+        } else {
+          bgAudio.pause();
+          syncMusicUI(false);
+        }
+      });
+
+      bgAudio.addEventListener("play", () => syncMusicUI(true));
+      bgAudio.addEventListener("pause", () => syncMusicUI(false));
+    }
   </script>
 </body>
 </html>
