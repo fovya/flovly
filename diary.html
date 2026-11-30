@@ -104,12 +104,14 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .nav-actions {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .pill-btn {
@@ -124,7 +126,7 @@
       text-decoration: none;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(242, 75, 136, 0.08);
-      transition: background-color 0.2s ease, transform 0.15s ease;
+      transition: background-color 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
     }
 
     .pill-btn:hover {
@@ -133,6 +135,11 @@
 
     .pill-btn:active {
       transform: scale(0.95);
+    }
+
+    .pill-btn.is-playing {
+      background: var(--hover-soft);
+      border-color: var(--accent);
     }
 
     .card {
@@ -519,7 +526,45 @@
       min-height: 18px;
     }
 
-    /* Filter & Lembaran Hasil Diary (Bukan Gaya Komentar) */
+    /* Tombol Buka / Sembunyikan Simpanan Diary */
+    .archive-toggle-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .archive-toggle-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 18px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .archive-toggle-btn:hover {
+      background: var(--hover-soft);
+    }
+
+    .archive-toggle-btn:active {
+      transform: scale(0.98);
+    }
+
+    .archive-panel {
+      display: none;
+    }
+
+    .archive-panel.is-open {
+      display: block;
+      animation: popIn 0.25s ease-out;
+    }
+
+    /* Filter & Lembaran Hasil Diary */
     .filter-scroll-row {
       display: flex;
       gap: 7px;
@@ -681,11 +726,13 @@
 </head>
 <body>
   <div class="night-stars-layer" id="nightStarsLayer" aria-hidden="true"></div>
+  <audio id="aboutYouAudio" src="./about-you.mp3" preload="metadata" loop></audio>
 
   <main class="container">
     <nav class="top-nav">
       <a href="./index.html" class="pill-btn">← Beranda</a>
       <div class="nav-actions">
+        <button type="button" class="pill-btn" id="aboutYouAudioBtn" aria-pressed="false">🎵 About You</button>
         <button type="button" class="pill-btn" id="lockNowBtn" style="display: none;">🔒 Kunci</button>
         <button type="button" class="pill-btn" id="themeToggleBtn">☀️ Pagi</button>
       </div>
@@ -788,7 +835,7 @@
         <form class="mode-workspace" id="diaryForm" data-theme="story">
           <div class="mode-header">
             <span class="mode-badge" id="modeBadge">📖 Daily Story</span>
-            <button type="button" class="cancel-edit-btn" id="syncFilterWithTypeBtn">Lihat Jenis Ini ↓</button>
+            <button type="button" class="cancel-edit-btn" id="openTypeArchiveBtn">Buka Jenis Ini ↓</button>
           </div>
 
           <div class="editing-banner" id="editingBanner">
@@ -830,8 +877,15 @@
         </form>
       </section>
 
-      <!-- Lembaran Hasil Diary (Rapi Seperti Halaman Buku) -->
-      <section class="card">
+      <!-- Tombol Buka / Sembunyikan Simpanan Diary -->
+      <div class="archive-toggle-wrap">
+        <button type="button" class="archive-toggle-btn" id="toggleArchiveBtn" aria-expanded="false">
+          📚 Simpanan Diary
+        </button>
+      </div>
+
+      <!-- Lembaran Hasil Diary (Tersembunyi Sampai Diklik) -->
+      <section class="card archive-panel" id="archivePanel">
         <h2 class="brand-title" style="font-size: 1.5rem;">Lembaran Diary</h2>
         <p class="subtitle" id="diaryCountSubtitle">Memuat lembaran...</p>
 
@@ -904,7 +958,54 @@
     checkAutoTheme();
     setInterval(checkAutoTheme, 60000);
 
-    // --- Kunci Sandi ---
+    // --- Pemutar Lagu About You ---
+    const aboutYouAudioBtn = document.getElementById("aboutYouAudioBtn");
+    const aboutYouAudio = document.getElementById("aboutYouAudio");
+    let hasAboutYouError = false;
+
+    function syncAboutYouBtn() {
+      if (hasAboutYouError) return;
+      const isPlaying = !aboutYouAudio.paused;
+      aboutYouAudioBtn.textContent = isPlaying ? "⏸️ About You" : "🎵 About You";
+      aboutYouAudioBtn.setAttribute("aria-pressed", String(isPlaying));
+      aboutYouAudioBtn.classList.toggle("is-playing", isPlaying);
+    }
+
+    function stopAboutYouAudio() {
+      aboutYouAudio.pause();
+      syncAboutYouBtn();
+    }
+
+    aboutYouAudioBtn.addEventListener("click", async () => {
+      try {
+        if (aboutYouAudio.paused) {
+          hasAboutYouError = false;
+          await aboutYouAudio.play();
+        } else {
+          aboutYouAudio.pause();
+        }
+      } catch (err) {
+        hasAboutYouError = true;
+        aboutYouAudioBtn.textContent = "⚠️ Cek File Lagu";
+        aboutYouAudioBtn.classList.remove("is-playing");
+      } finally {
+        syncAboutYouBtn();
+      }
+    });
+
+    aboutYouAudio.addEventListener("play", () => {
+      hasAboutYouError = false;
+      syncAboutYouBtn();
+    });
+
+    aboutYouAudio.addEventListener("pause", syncAboutYouBtn);
+    aboutYouAudio.addEventListener("error", () => {
+      hasAboutYouError = true;
+      aboutYouAudioBtn.textContent = "⚠️ Cek File Lagu";
+      aboutYouAudioBtn.classList.remove("is-playing");
+    });
+
+    // --- Kunci Sandi & Buka/Tutup Simpanan Diary ---
     const SECRET_PASSCODE = "flovy";
     const AUTH_SESSION_KEY = "flovly_diary_unlocked";
     const DB_URL = "https://flofy-notes-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -916,13 +1017,42 @@
     const lockErrorText = document.getElementById("lockErrorText");
     const lockNowBtn = document.getElementById("lockNowBtn");
 
+    const toggleArchiveBtn = document.getElementById("toggleArchiveBtn");
+    const archivePanel = document.getElementById("archivePanel");
+    let isArchiveOpen = false;
+
+    function updateArchiveToggleLabel() {
+      const total = allEntriesCache.length;
+      const countSuffix = total > 0 ? ` (${total})` : "";
+      toggleArchiveBtn.textContent = isArchiveOpen
+        ? `🙈 Sembunyikan Simpanan Diary${countSuffix}`
+        : `📚 Simpanan Diary${countSuffix}`;
+      toggleArchiveBtn.setAttribute("aria-expanded", String(isArchiveOpen));
+    }
+
+    function setArchiveOpen(openState, shouldScroll = false) {
+      isArchiveOpen = Boolean(openState);
+      archivePanel.classList.toggle("is-open", isArchiveOpen);
+      updateArchiveToggleLabel();
+      if (isArchiveOpen && shouldScroll) {
+        archivePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    toggleArchiveBtn.addEventListener("click", () => {
+      setArchiveOpen(!isArchiveOpen, true);
+    });
+
     function setUnlockedState(unlocked) {
       if (unlocked) {
         lockScreen.style.display = "none";
         diaryContentWrap.classList.add("is-unlocked");
         lockNowBtn.style.display = "inline-block";
+        setArchiveOpen(false, false);
         loadDiaryEntries();
       } else {
+        stopAboutYouAudio();
+        setArchiveOpen(false, false);
         lockScreen.style.display = "block";
         diaryContentWrap.classList.remove("is-unlocked");
         lockNowBtn.style.display = "none";
@@ -1020,7 +1150,7 @@
     const diaryForm = document.getElementById("diaryForm");
     const modeBadge = document.getElementById("modeBadge");
     const modePrompt = document.getElementById("modePrompt");
-    const syncFilterWithTypeBtn = document.getElementById("syncFilterWithTypeBtn");
+    const openTypeArchiveBtn = document.getElementById("openTypeArchiveBtn");
     const editingBanner = document.getElementById("editingBanner");
     const editingBannerText = document.getElementById("editingBannerText");
     const cancelEditBtn = document.getElementById("cancelEditBtn");
@@ -1158,11 +1288,6 @@
       });
     });
 
-    syncFilterWithTypeBtn.addEventListener("click", () => {
-      setActiveFilter(selectedDiaryType);
-      document.getElementById("filterRow").scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-
     function setActiveFilter(filterVal) {
       activeFilterType = filterVal;
       filterChips.forEach((chip) => {
@@ -1170,6 +1295,11 @@
       });
       renderDiarySheets();
     }
+
+    openTypeArchiveBtn.addEventListener("click", () => {
+      setActiveFilter(selectedDiaryType);
+      setArchiveOpen(true, true);
+    });
 
     filterChips.forEach((chip) => {
       chip.addEventListener("click", () => {
@@ -1220,6 +1350,7 @@
 
     function renderDiarySheets() {
       diarySheets.innerHTML = "";
+      updateArchiveToggleLabel();
 
       const filtered = activeFilterType === "ALL"
         ? allEntriesCache
@@ -1344,6 +1475,7 @@
       } catch (err) {
         diaryCountSubtitle.textContent = "Gagal memuat lembaran";
         diarySheets.innerHTML = `<div class="empty-state">Koneksi lagi lambat, coba muat ulang halaman ya.</div>`;
+        updateArchiveToggleLabel();
       }
     }
 
