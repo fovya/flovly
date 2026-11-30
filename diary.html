@@ -137,7 +137,8 @@
       transform: scale(0.95);
     }
 
-    .pill-btn.is-playing {
+    .pill-btn.is-playing,
+    .pill-btn.is-follow-active {
       background: var(--hover-soft);
       border-color: var(--accent);
     }
@@ -260,17 +261,53 @@
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Karakter Fatur Peneman */
-    .fatur-diary-companion {
+    /* Karakter Fatur Peneman: Bisa Digeser & Ikut Lyvia */
+    .fatur-companion-dock {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .companion-mini-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .fatur-diary-companion {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 100%;
       background: var(--accent-soft);
       border: 1.5px solid var(--border-soft);
       border-radius: 20px;
-      padding: 11px 13px;
+      padding: 10px 12px;
       margin-bottom: 12px;
-      transition: border-color 0.25s ease;
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+      z-index: 20;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .fatur-diary-companion.is-dragging {
+      cursor: grabbing;
+      border-color: var(--accent);
+      box-shadow: 0 14px 28px rgba(242, 75, 136, 0.24);
+    }
+
+    .fatur-diary-companion.is-following {
+      position: fixed;
+      right: 14px;
+      bottom: 18px;
+      margin-bottom: 0;
+      max-width: calc(100vw - 28px);
+      z-index: 90;
+      box-shadow: 0 14px 30px rgba(242, 75, 136, 0.25);
     }
 
     .fatur-diary-companion.is-reacting {
@@ -294,8 +331,8 @@
     }
 
     .fatur-diary-svg {
-      width: 44px;
-      height: 52px;
+      width: 42px;
+      height: 50px;
       display: block;
     }
 
@@ -311,11 +348,18 @@
     }
 
     .fatur-speech-box {
+      position: relative;
       flex: 1;
+      min-width: 140px;
+      max-width: 250px;
       background: var(--card-bg);
       border: 1px solid var(--border-soft);
       border-radius: 16px;
-      padding: 9px 12px;
+      padding: 8px 28px 8px 11px;
+    }
+
+    .fatur-speech-box.is-closed {
+      display: none;
     }
 
     .fatur-speech-name {
@@ -326,10 +370,52 @@
     }
 
     .fatur-speech-text {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-main);
-      line-height: 1.38;
+      line-height: 1.35;
+    }
+
+    .close-bubble-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 0.75rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .close-bubble-btn:hover {
+      background: var(--hover-soft);
+    }
+
+    .reopen-bubble-btn {
+      display: none;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reopen-bubble-btn.is-visible {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     /* Switch Penulis */
@@ -726,13 +812,13 @@
 </head>
 <body>
   <div class="night-stars-layer" id="nightStarsLayer" aria-hidden="true"></div>
-  <audio id="aboutYouAudio" src="./about-you.mp3" preload="metadata" loop></audio>
+  <audio id="diaryTrackAudio" src="./that’s-so-true.mp3" preload="metadata" loop></audio>
 
   <main class="container">
     <nav class="top-nav">
       <a href="./index.html" class="pill-btn">← Beranda</a>
       <div class="nav-actions">
-        <button type="button" class="pill-btn" id="aboutYouAudioBtn" aria-pressed="false">🎵 About You</button>
+        <button type="button" class="pill-btn" id="diaryTrackBtn" aria-pressed="false">🎵 that’s-so-true</button>
         <button type="button" class="pill-btn" id="lockNowBtn" style="display: none;">🔒 Kunci</button>
         <button type="button" class="pill-btn" id="themeToggleBtn">☀️ Pagi</button>
       </div>
@@ -764,7 +850,16 @@
         <h1 class="brand-title">Diary of Lyvia</h1>
         <p class="subtitle">Pilih jenis diary biar suasananya pas, lalu tulis atau lanjutkan cerita ♡</p>
 
-        <!-- Karakter Fatur -->
+        <!-- Kontrol Mode Ikutin & Buka Bubble -->
+        <div class="fatur-companion-dock">
+          <span class="companion-mini-label">Geser Fatur atau aktifkan Ikutin</span>
+          <div style="display: inline-flex; gap: 6px;">
+            <button type="button" class="reopen-bubble-btn" id="reopenBubbleBtn">💬 Bubble</button>
+            <button type="button" class="pill-btn" id="followLyviaBtn" aria-pressed="false">🧲 Ikutin: Off</button>
+          </div>
+        </div>
+
+        <!-- Karakter Fatur (Bisa Digeser & Ikut Lyvia + Bubble Bisa Ditutup) -->
         <div class="fatur-diary-companion" id="faturDiaryCompanion">
           <button type="button" class="fatur-diary-avatar-btn" id="faturDiaryAvatarBtn" aria-label="Karakter Fatur">
             <svg class="fatur-diary-svg" id="faturDiarySvg" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -780,7 +875,8 @@
               <rect x="33" y="60" width="6.5" height="9" rx="2.5" fill="#e8cfa6" stroke="#202124" stroke-width="1.8" />
             </svg>
           </button>
-          <div class="fatur-speech-box">
+          <div class="fatur-speech-box" id="faturSpeechBox">
+            <button type="button" class="close-bubble-btn" id="closeBubbleBtn" aria-label="Tutup bubble">×</button>
             <div class="fatur-speech-name">Fatur</div>
             <div class="fatur-speech-text" id="faturSpeechText">Aku nungguin cerita kamu di sini cayang ♡</div>
           </div>
@@ -958,51 +1054,51 @@
     checkAutoTheme();
     setInterval(checkAutoTheme, 60000);
 
-    // --- Pemutar Lagu About You ---
-    const aboutYouAudioBtn = document.getElementById("aboutYouAudioBtn");
-    const aboutYouAudio = document.getElementById("aboutYouAudio");
-    let hasAboutYouError = false;
+    // --- Pemutar Lagu that’s-so-true ---
+    const diaryTrackBtn = document.getElementById("diaryTrackBtn");
+    const diaryTrackAudio = document.getElementById("diaryTrackAudio");
+    let hasTrackError = false;
 
-    function syncAboutYouBtn() {
-      if (hasAboutYouError) return;
-      const isPlaying = !aboutYouAudio.paused;
-      aboutYouAudioBtn.textContent = isPlaying ? "⏸️ About You" : "🎵 About You";
-      aboutYouAudioBtn.setAttribute("aria-pressed", String(isPlaying));
-      aboutYouAudioBtn.classList.toggle("is-playing", isPlaying);
+    function syncTrackBtn() {
+      if (hasTrackError) return;
+      const isPlaying = !diaryTrackAudio.paused;
+      diaryTrackBtn.textContent = isPlaying ? "⏸️ that’s-so-true" : "🎵 that’s-so-true";
+      diaryTrackBtn.setAttribute("aria-pressed", String(isPlaying));
+      diaryTrackBtn.classList.toggle("is-playing", isPlaying);
     }
 
-    function stopAboutYouAudio() {
-      aboutYouAudio.pause();
-      syncAboutYouBtn();
+    function stopDiaryTrackAudio() {
+      diaryTrackAudio.pause();
+      syncTrackBtn();
     }
 
-    aboutYouAudioBtn.addEventListener("click", async () => {
+    diaryTrackBtn.addEventListener("click", async () => {
       try {
-        if (aboutYouAudio.paused) {
-          hasAboutYouError = false;
-          await aboutYouAudio.play();
+        if (diaryTrackAudio.paused) {
+          hasTrackError = false;
+          await diaryTrackAudio.play();
         } else {
-          aboutYouAudio.pause();
+          diaryTrackAudio.pause();
         }
       } catch (err) {
-        hasAboutYouError = true;
-        aboutYouAudioBtn.textContent = "⚠️ Cek File Lagu";
-        aboutYouAudioBtn.classList.remove("is-playing");
+        hasTrackError = true;
+        diaryTrackBtn.textContent = "⚠️ Cek File Lagu";
+        diaryTrackBtn.classList.remove("is-playing");
       } finally {
-        syncAboutYouBtn();
+        syncTrackBtn();
       }
     });
 
-    aboutYouAudio.addEventListener("play", () => {
-      hasAboutYouError = false;
-      syncAboutYouBtn();
+    diaryTrackAudio.addEventListener("play", () => {
+      hasTrackError = false;
+      syncTrackBtn();
     });
 
-    aboutYouAudio.addEventListener("pause", syncAboutYouBtn);
-    aboutYouAudio.addEventListener("error", () => {
-      hasAboutYouError = true;
-      aboutYouAudioBtn.textContent = "⚠️ Cek File Lagu";
-      aboutYouAudioBtn.classList.remove("is-playing");
+    diaryTrackAudio.addEventListener("pause", syncTrackBtn);
+    diaryTrackAudio.addEventListener("error", () => {
+      hasTrackError = true;
+      diaryTrackBtn.textContent = "⚠️ Cek File Lagu";
+      diaryTrackBtn.classList.remove("is-playing");
     });
 
     // --- Kunci Sandi & Buka/Tutup Simpanan Diary ---
@@ -1051,7 +1147,7 @@
         setArchiveOpen(false, false);
         loadDiaryEntries();
       } else {
-        stopAboutYouAudio();
+        stopDiaryTrackAudio();
         setArchiveOpen(false, false);
         lockScreen.style.display = "block";
         diaryContentWrap.classList.remove("is-unlocked");
@@ -1143,7 +1239,7 @@
       }
     };
 
-    // --- Elemen & Reaksi Fatur ---
+    // --- Elemen & Karakter Fatur (Geser, Ikut Lyvia, & Bubble Close) ---
     const authorLyviaBtn = document.getElementById("authorLyviaBtn");
     const authorFaturBtn = document.getElementById("authorFaturBtn");
     const diaryTypeCards = Array.from(document.querySelectorAll(".diary-type-card"));
@@ -1166,7 +1262,11 @@
     const faturDiaryCompanion = document.getElementById("faturDiaryCompanion");
     const faturDiaryAvatarBtn = document.getElementById("faturDiaryAvatarBtn");
     const faturDiarySvg = document.getElementById("faturDiarySvg");
+    const faturSpeechBox = document.getElementById("faturSpeechBox");
     const faturSpeechText = document.getElementById("faturSpeechText");
+    const closeBubbleBtn = document.getElementById("closeBubbleBtn");
+    const reopenBubbleBtn = document.getElementById("reopenBubbleBtn");
+    const followLyviaBtn = document.getElementById("followLyviaBtn");
 
     let selectedAuthor = "Lyvia 💕";
     let selectedDiaryType = "Daily Story";
@@ -1174,6 +1274,84 @@
     let editingDiaryId = null;
     let allEntriesCache = [];
     const expandedSheetIds = new Set();
+
+    let isFollowingLyvia = false;
+    let isBubbleClosed = false;
+    let isDraggingCompanion = false;
+    let didMoveCompanion = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function applyCompanionTransform() {
+      faturDiaryCompanion.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0)`;
+    }
+
+    function setBubbleClosed(closed) {
+      isBubbleClosed = Boolean(closed);
+      faturSpeechBox.classList.toggle("is-closed", isBubbleClosed);
+      reopenBubbleBtn.classList.toggle("is-visible", isBubbleClosed);
+    }
+
+    closeBubbleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setBubbleClosed(true);
+    });
+
+    reopenBubbleBtn.addEventListener("click", () => {
+      setBubbleClosed(false);
+      pulseFaturCompanion("aku di sini lagi cayang ♡");
+    });
+
+    followLyviaBtn.addEventListener("click", () => {
+      isFollowingLyvia = !isFollowingLyvia;
+      offsetX = 0;
+      offsetY = 0;
+      applyCompanionTransform();
+      faturDiaryCompanion.classList.toggle("is-following", isFollowingLyvia);
+      followLyviaBtn.classList.toggle("is-follow-active", isFollowingLyvia);
+      followLyviaBtn.setAttribute("aria-pressed", String(isFollowingLyvia));
+      followLyviaBtn.textContent = isFollowingLyvia ? "🧲 Ikutin: On" : "🧲 Ikutin: Off";
+      if (isFollowingLyvia) {
+        setBubbleClosed(false);
+        pulseFaturCompanion("aku ikutin kamu terus ke mana pun cayang ♡");
+      }
+    });
+
+    faturDiaryCompanion.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      isDraggingCompanion = true;
+      didMoveCompanion = false;
+      dragStartX = e.clientX - offsetX;
+      dragStartY = e.clientY - offsetY;
+      faturDiaryCompanion.classList.add("is-dragging");
+      faturDiaryCompanion.setPointerCapture(e.pointerId);
+    });
+
+    faturDiaryCompanion.addEventListener("pointermove", (e) => {
+      if (!isDraggingCompanion) return;
+      const nextX = e.clientX - dragStartX;
+      const nextY = e.clientY - dragStartY;
+      if (Math.abs(nextX - offsetX) > 3 || Math.abs(nextY - offsetY) > 3) {
+        didMoveCompanion = true;
+      }
+      offsetX = nextX;
+      offsetY = nextY;
+      applyCompanionTransform();
+    });
+
+    function finishCompanionDrag(e) {
+      if (!isDraggingCompanion) return;
+      isDraggingCompanion = false;
+      faturDiaryCompanion.classList.remove("is-dragging");
+      if (faturDiaryCompanion.hasPointerCapture(e.pointerId)) {
+        faturDiaryCompanion.releasePointerCapture(e.pointerId);
+      }
+    }
+
+    faturDiaryCompanion.addEventListener("pointerup", finishCompanionDrag);
+    faturDiaryCompanion.addEventListener("pointercancel", finishCompanionDrag);
 
     const writingLines = [
       "kamu nulis apa cayang?",
@@ -1190,6 +1368,7 @@
     let lastTypingTrigger = 0;
 
     function pulseFaturCompanion(message, withHeart = false) {
+      setBubbleClosed(false);
       faturSpeechText.textContent = message;
 
       faturDiaryCompanion.classList.remove("is-reacting");
@@ -1250,6 +1429,10 @@
     diaryTitleInput.addEventListener("input", handleLyviaTyping);
     diaryBodyInput.addEventListener("input", handleLyviaTyping);
     faturDiaryAvatarBtn.addEventListener("click", () => {
+      if (didMoveCompanion) {
+        didMoveCompanion = false;
+        return;
+      }
       const line = writingLines[writingLineIdx % writingLines.length];
       writingLineIdx += 1;
       pulseFaturCompanion(line);
