@@ -21,6 +21,8 @@
       --text-main: #3d2430;
       --text-muted: #8c6577;
       --border-soft: #f7dce6;
+      --paper-bg: #fff9fb;
+      --paper-line: #f3d6e1;
       --shadow: 0 12px 30px rgba(242, 75, 136, 0.12);
     }
 
@@ -36,6 +38,8 @@
       --text-main: #fce7f3;
       --text-muted: #c99ab0;
       --border-soft: #472033;
+      --paper-bg: #2b131e;
+      --paper-line: #492134;
       --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
@@ -55,7 +59,6 @@
       transition: background 0.6s ease, color 0.6s ease;
     }
 
-    /* Bintang Malam */
     .night-stars-layer {
       position: fixed;
       inset: 0;
@@ -135,7 +138,7 @@
     .card {
       background: var(--card-bg);
       border-radius: 24px;
-      padding: 24px 20px;
+      padding: 22px 18px;
       box-shadow: var(--shadow);
       border: 1px solid var(--border-soft);
       transition: background-color 0.6s ease, border-color 0.6s ease;
@@ -143,18 +146,18 @@
 
     .brand-title {
       font-family: 'Pacifico', cursive;
-      font-size: 1.9rem;
+      font-size: 1.85rem;
       color: var(--accent);
       text-align: center;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .subtitle {
       text-align: center;
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.45;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     /* Layar Kunci */
@@ -234,7 +237,6 @@
       min-height: 18px;
     }
 
-    /* Konten Diary */
     .diary-content-wrap {
       display: none;
       flex-direction: column;
@@ -251,7 +253,7 @@
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* Karakter Fatur di dalam Diary */
+    /* Karakter Fatur Peneman */
     .fatur-diary-companion {
       display: flex;
       align-items: center;
@@ -259,9 +261,9 @@
       background: var(--accent-soft);
       border: 1.5px solid var(--border-soft);
       border-radius: 20px;
-      padding: 12px 14px;
-      margin-bottom: 2px;
-      transition: border-color 0.25s ease, transform 0.2s ease;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      transition: border-color 0.25s ease;
     }
 
     .fatur-diary-companion.is-reacting {
@@ -282,12 +284,11 @@
       padding: 4px 6px;
       cursor: pointer;
       flex-shrink: 0;
-      -webkit-tap-highlight-color: transparent;
     }
 
     .fatur-diary-svg {
-      width: 46px;
-      height: 54px;
+      width: 44px;
+      height: 52px;
       display: block;
     }
 
@@ -307,7 +308,7 @@
       background: var(--card-bg);
       border: 1px solid var(--border-soft);
       border-radius: 16px;
-      padding: 10px 12px;
+      padding: 9px 12px;
     }
 
     .fatur-speech-name {
@@ -318,23 +319,18 @@
     }
 
     .fatur-speech-text {
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       color: var(--text-main);
-      line-height: 1.4;
-      min-height: 22px;
+      line-height: 1.38;
     }
 
-    .diary-form {
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
+    /* Switch Penulis */
     .who-switch {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
+      margin-bottom: 12px;
     }
 
     .who-btn {
@@ -344,7 +340,7 @@
       background: var(--surface-alt);
       color: var(--text-muted);
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.15s ease;
@@ -356,7 +352,127 @@
       color: var(--accent-dark);
     }
 
-    /* Banner Mode Lanjutkan Diary Lama */
+    /* Grid Jenis Diary */
+    .diary-type-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .diary-type-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .diary-type-card {
+      background: var(--accent-soft);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-main);
+      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .diary-type-card:hover {
+      background: var(--hover-soft);
+    }
+
+    .diary-type-card:active {
+      transform: scale(0.95);
+    }
+
+    .diary-type-card.is-selected {
+      background: var(--hover-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      box-shadow: 0 4px 12px rgba(242, 75, 136, 0.14);
+    }
+
+    .diary-type-icon {
+      font-size: 1.25rem;
+      line-height: 1.1;
+    }
+
+    .diary-type-name {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    /* Workspace Khusus Per Jenis Diary */
+    .mode-workspace {
+      background: var(--paper-bg);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 15px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.25s ease, background-color 0.4s ease;
+    }
+
+    .mode-workspace[data-theme="story"] {
+      border-color: #f48fb1;
+    }
+
+    .mode-workspace[data-theme="care"] {
+      border-color: #90caf9;
+    }
+
+    .mode-workspace[data-theme="kangen"] {
+      border-color: #f472b6;
+    }
+
+    .mode-workspace[data-theme="gratitude"] {
+      border-color: #fda4af;
+    }
+
+    .mode-workspace[data-theme="mood"] {
+      border-color: #c4b5fd;
+    }
+
+    .mode-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .mode-prompt {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      background: var(--card-bg);
+      border: 1px dashed var(--border-soft);
+      border-radius: 14px;
+      padding: 9px 12px;
+    }
+
     .editing-banner {
       display: none;
       align-items: center;
@@ -365,7 +481,7 @@
       background: var(--hover-soft);
       border: 1.5px solid var(--accent);
       border-radius: 14px;
-      padding: 9px 12px;
+      padding: 8px 12px;
       font-size: 0.78rem;
       font-weight: 700;
       color: var(--accent-dark);
@@ -385,71 +501,15 @@
       font-size: 0.72rem;
       font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* Grid Jenis Diary (Gaya Kotak Ikon 3 Kolom) */
-    .diary-type-label {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: -4px;
-    }
-
-    .diary-type-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 9px;
-    }
-
-    .diary-type-card {
-      background: var(--accent-soft);
-      border: 1.5px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 11px 6px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      color: var(--text-main);
-      transition: transform 0.15s ease, border-color 0.2s ease, background-color 0.2s ease;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .diary-type-card:hover {
-      background: var(--hover-soft);
-    }
-
-    .diary-type-card:active {
-      transform: scale(0.95);
-    }
-
-    .diary-type-card.is-selected {
-      background: var(--hover-soft);
-      border-color: var(--accent);
-      color: var(--accent-dark);
-      box-shadow: 0 4px 12px rgba(242, 75, 136, 0.14);
-    }
-
-    .diary-type-icon {
-      font-size: 1.3rem;
-      line-height: 1.1;
-    }
-
-    .diary-type-name {
-      font-size: 0.74rem;
-      font-weight: 700;
-      text-align: center;
-      line-height: 1.25;
     }
 
     .textarea-field {
-      min-height: 115px;
+      min-height: 170px;
       resize: vertical;
-      line-height: 1.5;
+      line-height: 1.68;
+      background-image: linear-gradient(to bottom, transparent calc(1.68em - 1px), var(--paper-line) calc(1.68em - 1px), var(--paper-line) 1.68em, transparent 1.68em);
+      background-size: 100% 1.68em;
+      background-attachment: local;
     }
 
     .status-text {
@@ -459,69 +519,126 @@
       min-height: 18px;
     }
 
-    .diary-list {
+    /* Filter & Lembaran Hasil Diary (Bukan Gaya Komentar) */
+    .filter-scroll-row {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
     }
 
-    .diary-entry {
+    .filter-scroll-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
       background: var(--accent-soft);
       border: 1px solid var(--border-soft);
-      border-left: 4px solid var(--accent);
-      border-radius: 18px;
-      padding: 15px 16px;
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .filter-chip.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .diary-sheets {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 18px;
     }
 
-    .entry-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .entry-title {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--accent-dark);
-      line-height: 1.35;
-    }
-
-    .entry-mood-badge {
-      background: var(--card-bg);
+    .diary-sheet {
+      background: var(--paper-bg);
       border: 1px solid var(--border-soft);
-      color: var(--accent-dark);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
+      border-top: 5px solid var(--accent);
+      border-radius: 20px;
+      padding: 18px 16px 15px;
+      box-shadow: 0 6px 18px rgba(242, 75, 136, 0.07);
     }
 
-    .entry-meta {
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .entry-body {
-      font-size: 0.92rem;
-      line-height: 1.55;
-      color: var(--text-main);
-      white-space: pre-line;
-      margin-top: 4px;
-      word-break: break-word;
-    }
-
-    .entry-footer {
+    .sheet-top-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-top: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .sheet-type-pill {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      color: var(--accent-dark);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .sheet-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      line-height: 1.35;
+    }
+
+    .sheet-author-line {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--accent-dark);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .sheet-body {
+      font-size: 0.94rem;
+      line-height: 1.72;
+      color: var(--text-main);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .sheet-body.is-clamped {
+      display: -webkit-box;
+      -webkit-line-clamp: 6;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .sheet-read-toggle {
+      margin-top: 8px;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      cursor: pointer;
+    }
+
+    .sheet-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
     }
 
     .continue-entry-btn {
@@ -529,12 +646,11 @@
       border: 1px solid var(--border-soft);
       color: var(--accent-dark);
       border-radius: 999px;
-      padding: 4px 11px;
+      padding: 5px 12px;
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background-color 0.15s ease;
     }
 
     .continue-entry-btn:hover {
@@ -546,10 +662,9 @@
       border: none;
       color: var(--text-muted);
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
-      padding: 2px 4px;
     }
 
     .delete-entry-btn:hover {
@@ -560,7 +675,7 @@
       text-align: center;
       color: var(--text-muted);
       font-size: 0.86rem;
-      padding: 16px 8px;
+      padding: 18px 8px;
     }
   </style>
 </head>
@@ -576,11 +691,11 @@
       </div>
     </nav>
 
-    <!-- Gerbang Sandi Khusus Fatur & Lyvia -->
+    <!-- Gerbang Sandi -->
     <section class="card lock-screen" id="lockScreen">
       <div class="lock-icon">📖</div>
       <h1 class="brand-title">Diary of Lyvia</h1>
-      <p class="subtitle">Ruang cerita rahasia khusus Fatur &amp; Lyvia.<br />Masukkan sandi kita dulu yaa ♡</p>
+      <p class="subtitle">Ruang cerita khusus Fatur &amp; Lyvia.<br />Masukkan sandi dulu yaa ♡</p>
 
       <form class="lock-form" id="unlockForm">
         <input
@@ -596,38 +711,84 @@
       </form>
     </section>
 
-    <!-- Halaman Utama Diary of Lyvia -->
+    <!-- Konten Diary -->
     <div class="diary-content-wrap" id="diaryContentWrap">
       <section class="card">
         <h1 class="brand-title">Diary of Lyvia</h1>
-        <p class="subtitle">Bisa nulis diary baru atau lanjutin catatan lama kapan saja ♡</p>
+        <p class="subtitle">Pilih jenis diary biar suasananya pas, lalu tulis atau lanjutkan cerita ♡</p>
 
-        <form class="diary-form" id="diaryForm">
-          <!-- Karakter Fatur di dalam Diary -->
-          <div class="fatur-diary-companion" id="faturDiaryCompanion">
-            <button type="button" class="fatur-diary-avatar-btn" id="faturDiaryAvatarBtn" aria-label="Karakter Fatur">
-              <svg class="fatur-diary-svg" id="faturDiarySvg" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M18 28C18 17 24 12 32 12C40 12 46 17 46 28L44 22L38 18L32 21L26 18L20 22L18 28Z" fill="#202124" stroke="#141518" stroke-width="2" stroke-linejoin="round" />
-                <circle cx="32" cy="31" r="11.5" fill="#ffe0d6" stroke="#202124" stroke-width="2" />
-                <ellipse cx="24.5" cy="33.5" rx="2.6" ry="1.6" fill="#ff8fb8" opacity="0.75" />
-                <ellipse cx="39.5" cy="33.5" rx="2.6" ry="1.6" fill="#ff8fb8" opacity="0.75" />
-                <circle cx="28" cy="30.5" r="1.8" fill="#202124" />
-                <circle cx="36" cy="30.5" r="1.8" fill="#202124" />
-                <path d="M29.8 35.2C30.8 36.8 33.2 36.8 34.2 35.2" stroke="#202124" stroke-width="2" stroke-linecap="round" />
-                <path d="M21 53C21 47.5 25.5 45 32 45C38.5 45 43 47.5 43 53V61H21V53Z" fill="#1e2024" stroke="#111214" stroke-width="2" stroke-linejoin="round" />
-                <rect x="24.5" y="60" width="6.5" height="9" rx="2.5" fill="#e8cfa6" stroke="#202124" stroke-width="1.8" />
-                <rect x="33" y="60" width="6.5" height="9" rx="2.5" fill="#e8cfa6" stroke="#202124" stroke-width="1.8" />
-              </svg>
-            </button>
-            <div class="fatur-speech-box">
-              <div class="fatur-speech-name">Fatur</div>
-              <div class="fatur-speech-text" id="faturSpeechText">Aku nungguin cerita kamu di sini cayang ♡</div>
-            </div>
+        <!-- Karakter Fatur -->
+        <div class="fatur-diary-companion" id="faturDiaryCompanion">
+          <button type="button" class="fatur-diary-avatar-btn" id="faturDiaryAvatarBtn" aria-label="Karakter Fatur">
+            <svg class="fatur-diary-svg" id="faturDiarySvg" viewBox="0 0 64 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M18 28C18 17 24 12 32 12C40 12 46 17 46 28L44 22L38 18L32 21L26 18L20 22L18 28Z" fill="#202124" stroke="#141518" stroke-width="2" stroke-linejoin="round" />
+              <circle cx="32" cy="31" r="11.5" fill="#ffe0d6" stroke="#202124" stroke-width="2" />
+              <ellipse cx="24.5" cy="33.5" rx="2.6" ry="1.6" fill="#ff8fb8" opacity="0.75" />
+              <ellipse cx="39.5" cy="33.5" rx="2.6" ry="1.6" fill="#ff8fb8" opacity="0.75" />
+              <circle cx="28" cy="30.5" r="1.8" fill="#202124" />
+              <circle cx="36" cy="30.5" r="1.8" fill="#202124" />
+              <path d="M29.8 35.2C30.8 36.8 33.2 36.8 34.2 35.2" stroke="#202124" stroke-width="2" stroke-linecap="round" />
+              <path d="M21 53C21 47.5 25.5 45 32 45C38.5 45 43 47.5 43 53V61H21V53Z" fill="#1e2024" stroke="#111214" stroke-width="2" stroke-linejoin="round" />
+              <rect x="24.5" y="60" width="6.5" height="9" rx="2.5" fill="#e8cfa6" stroke="#202124" stroke-width="1.8" />
+              <rect x="33" y="60" width="6.5" height="9" rx="2.5" fill="#e8cfa6" stroke="#202124" stroke-width="1.8" />
+            </svg>
+          </button>
+          <div class="fatur-speech-box">
+            <div class="fatur-speech-name">Fatur</div>
+            <div class="fatur-speech-text" id="faturSpeechText">Aku nungguin cerita kamu di sini cayang ♡</div>
           </div>
+        </div>
 
-          <div class="who-switch">
-            <button type="button" class="who-btn is-active" id="authorLyviaBtn" data-author="Lyvia 💕">Lyvia 💕</button>
-            <button type="button" class="who-btn" id="authorFaturBtn" data-author="Fatur ✨">Fatur ✨</button>
+        <div class="who-switch">
+          <button type="button" class="who-btn is-active" id="authorLyviaBtn" data-author="Lyvia 💕">Lyvia 💕</button>
+          <button type="button" class="who-btn" id="authorFaturBtn" data-author="Fatur ✨">Fatur ✨</button>
+        </div>
+
+        <div class="diary-type-label">Pilih jenis diary:</div>
+        <div class="diary-type-grid" id="diaryTypeGrid">
+          <button type="button" class="diary-type-card is-selected" data-type="Daily Story">
+            <span class="diary-type-icon">📖</span>
+            <span class="diary-type-name">Daily Story</span>
+          </button>
+          <button type="button" class="diary-type-card" data-type="Self-Care">
+            <span class="diary-type-icon">🪞</span>
+            <span class="diary-type-name">Self-Care</span>
+          </button>
+          <button type="button" class="diary-type-card" data-type="Kangen Fatur">
+            <span class="diary-type-icon">🥺</span>
+            <span class="diary-type-name">Kangen Fatur</span>
+          </button>
+          <button type="button" class="diary-type-card" data-type="Gratitude">
+            <span class="diary-type-icon">🩷</span>
+            <span class="diary-type-name">Gratitude</span>
+          </button>
+          <button type="button" class="diary-type-card" data-type="Brain Dump">
+            <span class="diary-type-icon">💭</span>
+            <span class="diary-type-name">Brain Dump</span>
+          </button>
+          <button type="button" class="diary-type-card" data-type="Favorites">
+            <span class="diary-type-icon">🍵</span>
+            <span class="diary-type-name">Favorites</span>
+          </button>
+          <button type="button" class="diary-type-card" data-type="Wishlist Kita">
+            <span class="diary-type-icon">✨</span>
+            <span class="diary-type-name">Wishlist Kita</span>
+          </button>
+          <button type="button" class="diary-type-card" data-type="Ngambek / Mood">
+            <span class="diary-type-icon">🌧️</span>
+            <span class="diary-type-name">Ngambek / Mood</span>
+          </button>
+          <button type="button" class="diary-type-card" data-type="Random Sweet">
+            <span class="diary-type-icon">🌸</span>
+            <span class="diary-type-name">Random Sweet</span>
+          </button>
+        </div>
+
+        <!-- Ruang Tulis Khusus Sesuai Jenis Diary yang Dipilih -->
+        <form class="mode-workspace" id="diaryForm" data-theme="story">
+          <div class="mode-header">
+            <span class="mode-badge" id="modeBadge">📖 Daily Story</span>
+            <button type="button" class="cancel-edit-btn" id="syncFilterWithTypeBtn">Lihat Jenis Ini ↓</button>
           </div>
 
           <div class="editing-banner" id="editingBanner">
@@ -635,51 +796,15 @@
             <button type="button" class="cancel-edit-btn" id="cancelEditBtn">+ Diary Baru</button>
           </div>
 
-          <div class="diary-type-label">Pilih jenis diary hari ini:</div>
-          <div class="diary-type-grid" id="diaryTypeGrid">
-            <button type="button" class="diary-type-card is-selected" data-type="Daily Story">
-              <span class="diary-type-icon">📖</span>
-              <span class="diary-type-name">Daily Story</span>
-            </button>
-            <button type="button" class="diary-type-card" data-type="Kangen Fatur">
-              <span class="diary-type-icon">🥺</span>
-              <span class="diary-type-name">Kangen Fatur</span>
-            </button>
-            <button type="button" class="diary-type-card" data-type="Gratitude">
-              <span class="diary-type-icon">🩷</span>
-              <span class="diary-type-name">Gratitude</span>
-            </button>
-            <button type="button" class="diary-type-card" data-type="Brain Dump">
-              <span class="diary-type-icon">💭</span>
-              <span class="diary-type-name">Brain Dump</span>
-            </button>
-            <button type="button" class="diary-type-card" data-type="Self-Care">
-              <span class="diary-type-icon">🪞</span>
-              <span class="diary-type-name">Self-Care</span>
-            </button>
-            <button type="button" class="diary-type-card" data-type="Favorites">
-              <span class="diary-type-icon">🍵</span>
-              <span class="diary-type-name">Favorites</span>
-            </button>
-            <button type="button" class="diary-type-card" data-type="Wishlist Kita">
-              <span class="diary-type-icon">✨</span>
-              <span class="diary-type-name">Wishlist Kita</span>
-            </button>
-            <button type="button" class="diary-type-card" data-type="Ngambek / Mood">
-              <span class="diary-type-icon">🌧️</span>
-              <span class="diary-type-name">Ngambek / Mood</span>
-            </button>
-            <button type="button" class="diary-type-card" data-type="Random Sweet">
-              <span class="diary-type-icon">🌸</span>
-              <span class="diary-type-name">Random Sweet</span>
-            </button>
+          <div class="mode-prompt" id="modePrompt">
+            Ceritain alur harimu pelan-pelan—dari hal kecil yang bikin senyum sampai momen yang pengin diingat.
           </div>
 
           <input
             type="text"
             id="diaryTitleInput"
             class="input-field"
-            placeholder="Judul cerita (mis. Hari ini kangen banget)..."
+            placeholder="Judul halaman diary..."
             maxlength="80"
             required
           />
@@ -695,20 +820,35 @@
           <textarea
             id="diaryBodyInput"
             class="textarea-field"
-            placeholder="Ceritain semuanya di sini..."
-            maxlength="2000"
+            placeholder="Tulis isi halaman diary dengan leluasa di sini..."
+            maxlength="3000"
             required
           ></textarea>
 
-          <button type="submit" class="submit-btn" id="saveDiaryBtn">💌 Simpan ke Diary</button>
+          <button type="submit" class="submit-btn" id="saveDiaryBtn">💌 Simpan Halaman Diary</button>
           <div class="status-text" id="diaryStatusText"></div>
         </form>
       </section>
 
+      <!-- Lembaran Hasil Diary (Rapi Seperti Halaman Buku) -->
       <section class="card">
-        <h2 class="brand-title" style="font-size: 1.55rem;">Lembaran Cerita Kita</h2>
-        <p class="subtitle" id="diaryCountSubtitle">Memuat catatan...</p>
-        <div class="diary-list" id="diaryList"></div>
+        <h2 class="brand-title" style="font-size: 1.5rem;">Lembaran Diary</h2>
+        <p class="subtitle" id="diaryCountSubtitle">Memuat lembaran...</p>
+
+        <div class="filter-scroll-row" id="filterRow">
+          <button type="button" class="filter-chip is-active" data-filter="ALL">Semua</button>
+          <button type="button" class="filter-chip" data-filter="Daily Story">📖 Daily Story</button>
+          <button type="button" class="filter-chip" data-filter="Self-Care">🪞 Self-Care</button>
+          <button type="button" class="filter-chip" data-filter="Kangen Fatur">🥺 Kangen Fatur</button>
+          <button type="button" class="filter-chip" data-filter="Gratitude">🩷 Gratitude</button>
+          <button type="button" class="filter-chip" data-filter="Brain Dump">💭 Brain Dump</button>
+          <button type="button" class="filter-chip" data-filter="Favorites">🍵 Favorites</button>
+          <button type="button" class="filter-chip" data-filter="Wishlist Kita">✨ Wishlist Kita</button>
+          <button type="button" class="filter-chip" data-filter="Ngambek / Mood">🌧️ Ngambek / Mood</button>
+          <button type="button" class="filter-chip" data-filter="Random Sweet">🌸 Random Sweet</button>
+        </div>
+
+        <div class="diary-sheets" id="diarySheets"></div>
       </section>
     </div>
   </main>
@@ -764,7 +904,7 @@
     checkAutoTheme();
     setInterval(checkAutoTheme, 60000);
 
-    // --- Kunci Akses Khusus ("flovy") ---
+    // --- Kunci Sandi ---
     const SECRET_PASSCODE = "flovy";
     const AUTH_SESSION_KEY = "flovly_diary_unlocked";
     const DB_URL = "https://flofy-notes-default-rtdb.asia-southeast1.firebasedatabase.app";
@@ -791,8 +931,7 @@
 
     unlockForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const entered = passcodeInput.value.trim().toLowerCase();
-      if (entered === SECRET_PASSCODE) {
+      if (passcodeInput.value.trim().toLowerCase() === SECRET_PASSCODE) {
         sessionStorage.setItem(AUTH_SESSION_KEY, "true");
         lockErrorText.textContent = "";
         passcodeInput.value = "";
@@ -807,21 +946,92 @@
       setUnlockedState(false);
     });
 
-    // --- Elemen Form & Karakter Fatur ---
+    // --- Konfigurasi Tampilan Khusus Per Jenis Diary ---
+    const diaryTypeConfig = {
+      "Daily Story": {
+        theme: "story",
+        badge: "📖 Daily Story",
+        prompt: "Ceritain alur harimu pelan-pelan—dari hal kecil yang bikin senyum sampai momen yang pengin diingat.",
+        titlePlaceholder: "Judul cerita hari ini...",
+        bodyPlaceholder: "Tulis cerita harianmu dengan leluasa di sini..."
+      },
+      "Self-Care": {
+        theme: "care",
+        badge: "🪞 Self-Care",
+        prompt: "Ruang tenang buat cek kondisi diri sendiri: udah istirahat cukup, minum air/matcha milk, atau butuh me-time hari ini?",
+        titlePlaceholder: "Fokus self-care hari ini...",
+        bodyPlaceholder: "Tulis bagaimana kondisi badan & pikiranmu, atau hal kecil yang bikin kamu lega hari ini..."
+      },
+      "Kangen Fatur": {
+        theme: "kangen",
+        badge: "🥺 Kangen Fatur",
+        prompt: "Tulis aja semua rasa kangen atau hal receh yang pengin langsung diomongin ke Fatur.",
+        titlePlaceholder: "Kangen pas lagi...",
+        bodyPlaceholder: "Ceritain kangennya di sini cayang..."
+      },
+      "Gratitude": {
+        theme: "gratitude",
+        badge: "🩷 Gratitude",
+        prompt: "Catat hal-hal kecil yang bikin bersyukur hari ini biar gampang diingat pas hari lagi berat.",
+        titlePlaceholder: "Hal yang bikin bersyukur hari ini...",
+        bodyPlaceholder: "Hari ini aku bersyukur karena..."
+      },
+      "Brain Dump": {
+        theme: "mood",
+        badge: "💭 Brain Dump",
+        prompt: "Keluarkan semua isi kepala yang muter-muter tanpa harus rapi dulu.",
+        titlePlaceholder: "Isi kepala hari ini...",
+        bodyPlaceholder: "Tuang semua pikiranmu di sini..."
+      },
+      "Favorites": {
+        theme: "story",
+        badge: "🍵 Favorites",
+        prompt: "Simpan daftar makanan, minuman, lagu, atau tempat favorit (seperti salmon, kopi susu, kiwi, sushi).",
+        titlePlaceholder: "Favorit baru / kenangan rasa...",
+        bodyPlaceholder: "Catat hal favoritmu di sini..."
+      },
+      "Wishlist Kita": {
+        theme: "gratitude",
+        badge: "✨ Wishlist Kita",
+        prompt: "Rencana jalan, tempat makan, atau hal seru yang pengin kita wujudkan bareng.",
+        titlePlaceholder: "Rencana bareng kita...",
+        bodyPlaceholder: "Tulis wishlist kita di sini..."
+      },
+      "Ngambek / Mood": {
+        theme: "mood",
+        badge: "🌧️ Ngambek / Mood",
+        prompt: "Kalau lagi sebel, badmood, atau gampang sensitif, tulis di sini biar gampang dipahami.",
+        titlePlaceholder: "Lagi ngerasa...",
+        bodyPlaceholder: "Ceritain apa yang lagi bikin mood kurang enak..."
+      },
+      "Random Sweet": {
+        theme: "kangen",
+        badge: "🌸 Random Sweet",
+        prompt: "Potongan momen manis, lucu, atau random yang sayang kalau dilewatin.",
+        titlePlaceholder: "Momen manis random...",
+        bodyPlaceholder: "Tulis cerita manisnya di sini..."
+      }
+    };
+
+    // --- Elemen & Reaksi Fatur ---
     const authorLyviaBtn = document.getElementById("authorLyviaBtn");
     const authorFaturBtn = document.getElementById("authorFaturBtn");
     const diaryTypeCards = Array.from(document.querySelectorAll(".diary-type-card"));
+    const diaryForm = document.getElementById("diaryForm");
+    const modeBadge = document.getElementById("modeBadge");
+    const modePrompt = document.getElementById("modePrompt");
+    const syncFilterWithTypeBtn = document.getElementById("syncFilterWithTypeBtn");
     const editingBanner = document.getElementById("editingBanner");
     const editingBannerText = document.getElementById("editingBannerText");
     const cancelEditBtn = document.getElementById("cancelEditBtn");
-    const diaryForm = document.getElementById("diaryForm");
     const diaryTitleInput = document.getElementById("diaryTitleInput");
     const diaryMoodSelect = document.getElementById("diaryMoodSelect");
     const diaryBodyInput = document.getElementById("diaryBodyInput");
     const saveDiaryBtn = document.getElementById("saveDiaryBtn");
     const diaryStatusText = document.getElementById("diaryStatusText");
     const diaryCountSubtitle = document.getElementById("diaryCountSubtitle");
-    const diaryList = document.getElementById("diaryList");
+    const filterChips = Array.from(document.querySelectorAll(".filter-chip"));
+    const diarySheets = document.getElementById("diarySheets");
 
     const faturDiaryCompanion = document.getElementById("faturDiaryCompanion");
     const faturDiaryAvatarBtn = document.getElementById("faturDiaryAvatarBtn");
@@ -830,7 +1040,10 @@
 
     let selectedAuthor = "Lyvia 💕";
     let selectedDiaryType = "Daily Story";
+    let activeFilterType = "ALL";
     let editingDiaryId = null;
+    let allEntriesCache = [];
+    const expandedSheetIds = new Set();
 
     const writingLines = [
       "kamu nulis apa cayang?",
@@ -862,7 +1075,7 @@
         heart.textContent = "💖";
         heart.style.position = "fixed";
         heart.style.left = "50%";
-        heart.style.bottom = "90px";
+        heart.style.bottom = "80px";
         heart.style.transform = "translateX(-50%)";
         heart.style.fontSize = "1.5rem";
         heart.style.pointerEvents = "none";
@@ -871,7 +1084,7 @@
         document.body.appendChild(heart);
 
         requestAnimationFrame(() => {
-          heart.style.bottom = "190px";
+          heart.style.bottom = "180px";
           heart.style.opacity = "0";
         });
         setTimeout(() => heart.remove(), 1100);
@@ -880,7 +1093,6 @@
 
     function handleLyviaTyping() {
       if (!selectedAuthor.toLowerCase().includes("lyvia")) return;
-
       const currentText = diaryBodyInput.value.trim();
       const now = Date.now();
 
@@ -907,33 +1119,61 @@
 
     diaryTitleInput.addEventListener("input", handleLyviaTyping);
     diaryBodyInput.addEventListener("input", handleLyviaTyping);
-
     faturDiaryAvatarBtn.addEventListener("click", () => {
       const line = writingLines[writingLineIdx % writingLines.length];
       writingLineIdx += 1;
       pulseFaturCompanion(line);
     });
 
-    function selectAuthor(authorName) {
-      selectedAuthor = authorName;
-      authorLyviaBtn.classList.toggle("is-active", authorName === "Lyvia 💕");
-      authorFaturBtn.classList.toggle("is-active", authorName === "Fatur ✨");
+    function selectAuthor(name) {
+      selectedAuthor = name;
+      authorLyviaBtn.classList.toggle("is-active", name === "Lyvia 💕");
+      authorFaturBtn.classList.toggle("is-active", name === "Fatur ✨");
     }
 
     authorLyviaBtn.addEventListener("click", () => selectAuthor("Lyvia 💕"));
     authorFaturBtn.addEventListener("click", () => selectAuthor("Fatur ✨"));
 
-    function setDiaryType(typeName) {
+    function applyDiaryModeUI(typeName) {
+      const cfg = diaryTypeConfig[typeName] || diaryTypeConfig["Daily Story"];
       selectedDiaryType = typeName;
+
       diaryTypeCards.forEach((card) => {
         card.classList.toggle("is-selected", card.dataset.type === typeName);
       });
+
+      diaryForm.setAttribute("data-theme", cfg.theme);
+      modeBadge.textContent = cfg.badge;
+      modePrompt.textContent = cfg.prompt;
+      if (!editingDiaryId) {
+        diaryTitleInput.placeholder = cfg.titlePlaceholder;
+        diaryBodyInput.placeholder = cfg.bodyPlaceholder;
+      }
     }
 
     diaryTypeCards.forEach((card) => {
       card.addEventListener("click", () => {
-        setDiaryType(card.dataset.type || "Daily Story");
+        applyDiaryModeUI(card.dataset.type || "Daily Story");
         handleLyviaTyping();
+      });
+    });
+
+    syncFilterWithTypeBtn.addEventListener("click", () => {
+      setActiveFilter(selectedDiaryType);
+      document.getElementById("filterRow").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    function setActiveFilter(filterVal) {
+      activeFilterType = filterVal;
+      filterChips.forEach((chip) => {
+        chip.classList.toggle("is-active", chip.dataset.filter === filterVal);
+      });
+      renderDiarySheets();
+    }
+
+    filterChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        setActiveFilter(chip.dataset.filter || "ALL");
       });
     });
 
@@ -942,12 +1182,12 @@
       diaryTitleInput.value = item.title || "";
       diaryBodyInput.value = item.content || "";
       if (item.mood) diaryMoodSelect.value = item.mood;
-      setDiaryType(item.diaryType || "Daily Story");
+      applyDiaryModeUI(item.diaryType || "Daily Story");
       if (item.author) selectAuthor(item.author);
 
       editingBanner.classList.add("is-active");
       editingBannerText.textContent = `✏️ Melanjutkan: "${item.title || "Catatan Lama"}"`;
-      saveDiaryBtn.textContent = "💾 Simpan Lanjutan Diary";
+      saveDiaryBtn.textContent = "💾 Simpan Lanjutan";
       pulseFaturCompanion("kamu nulis apa cayang? lanjutin aja ya aku temenin ♡");
       diaryForm.scrollIntoView({ behavior: "smooth", block: "start" });
       diaryBodyInput.focus();
@@ -957,13 +1197,15 @@
       editingDiaryId = null;
       diaryTitleInput.value = "";
       diaryBodyInput.value = "";
-      setDiaryType("Daily Story");
       editingBanner.classList.remove("is-active");
-      saveDiaryBtn.textContent = "💌 Simpan ke Diary";
-      diaryStatusText.textContent = "";
+      saveDiaryBtn.textContent = "💌 Simpan Halaman Diary";
+      applyDiaryModeUI(selectedDiaryType);
     }
 
-    cancelEditBtn.addEventListener("click", resetToNewEntryMode);
+    cancelEditBtn.addEventListener("click", () => {
+      resetToNewEntryMode();
+      diaryStatusText.textContent = "";
+    });
 
     function formatDiaryDate(ts) {
       return new Date(ts).toLocaleDateString("id-ID", {
@@ -976,96 +1218,132 @@
       });
     }
 
+    function renderDiarySheets() {
+      diarySheets.innerHTML = "";
+
+      const filtered = activeFilterType === "ALL"
+        ? allEntriesCache
+        : allEntriesCache.filter((item) => (item.diaryType || "Daily Story") === activeFilterType);
+
+      diaryCountSubtitle.textContent = activeFilterType === "ALL"
+        ? `${allEntriesCache.length} lembaran tersimpan`
+        : `${filtered.length} lembaran di ${activeFilterType}`;
+
+      if (!filtered.length) {
+        diarySheets.innerHTML = `<div class="empty-state">Belum ada lembaran untuk bagian ini. Yuk tulis cerita pertamanya ♡</div>`;
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const sheet = document.createElement("article");
+        sheet.className = "diary-sheet";
+
+        const topMeta = document.createElement("div");
+        topMeta.className = "sheet-top-meta";
+
+        const typePill = document.createElement("span");
+        typePill.className = "sheet-type-pill";
+        typePill.textContent = item.diaryType || "Daily Story";
+
+        const moodSpan = document.createElement("span");
+        moodSpan.textContent = item.mood || "🥰 Happy";
+
+        topMeta.appendChild(typePill);
+        topMeta.appendChild(moodSpan);
+
+        const titleEl = document.createElement("h3");
+        titleEl.className = "sheet-title";
+        titleEl.textContent = item.title;
+
+        const authorLine = document.createElement("div");
+        authorLine.className = "sheet-author-line";
+        const ts = item.updatedAt || item.createdAt || Date.now();
+        const labelPrefix = item.updatedAt ? "Dilanjutkan" : "Ditulis";
+        authorLine.textContent = `${item.author || "Lyvia 💕"} • ${labelPrefix} ${formatDiaryDate(ts)}`;
+
+        const fullContent = item.content || "";
+        const isLong = fullContent.length > 340 || fullContent.split("\n").length > 7;
+        const isExpanded = expandedSheetIds.has(item.id);
+
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "sheet-body";
+        if (isLong && !isExpanded) {
+          bodyEl.classList.add("is-clamped");
+        }
+        bodyEl.textContent = fullContent;
+
+        sheet.appendChild(topMeta);
+        sheet.appendChild(titleEl);
+        sheet.appendChild(authorLine);
+        sheet.appendChild(bodyEl);
+
+        if (isLong) {
+          const toggleBtn = document.createElement("button");
+          toggleBtn.type = "button";
+          toggleBtn.className = "sheet-read-toggle";
+          toggleBtn.textContent = isExpanded ? "Perkecil lembaran ↑" : "Baca selengkapnya ↓";
+          toggleBtn.addEventListener("click", () => {
+            if (expandedSheetIds.has(item.id)) {
+              expandedSheetIds.delete(item.id);
+            } else {
+              expandedSheetIds.add(item.id);
+            }
+            renderDiarySheets();
+          });
+          sheet.appendChild(toggleBtn);
+        }
+
+        const actionsEl = document.createElement("div");
+        actionsEl.className = "sheet-actions";
+
+        const continueBtn = document.createElement("button");
+        continueBtn.type = "button";
+        continueBtn.className = "continue-entry-btn";
+        continueBtn.textContent = "✏️ Lanjutkan";
+        continueBtn.addEventListener("click", () => startContinueEntry(item));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-entry-btn";
+        delBtn.textContent = "Hapus";
+        delBtn.addEventListener("click", async () => {
+          if (!confirm("Hapus lembaran diary ini?")) return;
+          await fetch(`${DB_URL}/diary/${encodeURIComponent(item.id)}.json`, {
+            method: "DELETE"
+          });
+          if (editingDiaryId === item.id) {
+            resetToNewEntryMode();
+          }
+          loadDiaryEntries();
+        });
+
+        actionsEl.appendChild(continueBtn);
+        actionsEl.appendChild(delBtn);
+        sheet.appendChild(actionsEl);
+        diarySheets.appendChild(sheet);
+      });
+    }
+
     async function loadDiaryEntries() {
       try {
         const res = await fetch(`${DB_URL}/diary.json`);
         const data = await res.json();
 
-        diaryList.innerHTML = "";
-
         if (!data || typeof data !== "object") {
-          diaryCountSubtitle.textContent = "Belum ada lembaran cerita";
-          diaryList.innerHTML = `<div class="empty-state">Belum ada catatan di Diary of Lyvia. Yuk tulis cerita pertama kalian! ♡</div>`;
+          allEntriesCache = [];
+          renderDiarySheets();
           return;
         }
 
-        const items = Object.entries(data)
+        allEntriesCache = Object.entries(data)
           .map(([id, val]) => ({ id, ...val }))
           .filter((item) => item && item.title && item.content)
           .sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
 
-        diaryCountSubtitle.textContent = `${items.length} cerita tersimpan berdua`;
-
-        if (!items.length) {
-          diaryList.innerHTML = `<div class="empty-state">Belum ada catatan di Diary of Lyvia. Yuk tulis cerita pertama kalian! ♡</div>`;
-          return;
-        }
-
-        items.forEach((item) => {
-          const article = document.createElement("article");
-          article.className = "diary-entry";
-
-          const top = document.createElement("div");
-          top.className = "entry-top";
-
-          const titleEl = document.createElement("div");
-          titleEl.className = "entry-title";
-          titleEl.textContent = item.title;
-
-          const moodEl = document.createElement("span");
-          moodEl.className = "entry-mood-badge";
-          moodEl.textContent = item.mood || "🥰 Happy";
-
-          top.appendChild(titleEl);
-          top.appendChild(moodEl);
-
-          const typeLabel = item.diaryType || "Daily Story";
-          const metaEl = document.createElement("div");
-          metaEl.className = "entry-meta";
-          const timeStamp = item.updatedAt || item.createdAt || Date.now();
-          const prefix = item.updatedAt ? "Dilanjutkan" : "Ditulis";
-          metaEl.textContent = `🏷️ ${typeLabel} • ${item.author || "Lyvia 💕"} • ${prefix} ${formatDiaryDate(timeStamp)}`;
-
-          const bodyEl = document.createElement("div");
-          bodyEl.className = "entry-body";
-          bodyEl.textContent = item.content;
-
-          const footerEl = document.createElement("div");
-          footerEl.className = "entry-footer";
-
-          const continueBtn = document.createElement("button");
-          continueBtn.type = "button";
-          continueBtn.className = "continue-entry-btn";
-          continueBtn.textContent = "✏️ Lanjutkan";
-          continueBtn.addEventListener("click", () => startContinueEntry(item));
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "delete-entry-btn";
-          delBtn.textContent = "Hapus";
-          delBtn.addEventListener("click", async () => {
-            if (!confirm("Hapus catatan diary ini?")) return;
-            await fetch(`${DB_URL}/diary/${encodeURIComponent(item.id)}.json`, {
-              method: "DELETE"
-            });
-            if (editingDiaryId === item.id) {
-              resetToNewEntryMode();
-            }
-            loadDiaryEntries();
-          });
-
-          footerEl.appendChild(continueBtn);
-          footerEl.appendChild(delBtn);
-
-          article.appendChild(top);
-          article.appendChild(metaEl);
-          article.appendChild(bodyEl);
-          article.appendChild(footerEl);
-          diaryList.appendChild(article);
-        });
+        renderDiarySheets();
       } catch (err) {
-        diaryCountSubtitle.textContent = "Gagal memuat catatan";
-        diaryList.innerHTML = `<div class="empty-state">Koneksi lagi lambat, coba muat ulang halaman ya.</div>`;
+        diaryCountSubtitle.textContent = "Gagal memuat lembaran";
+        diarySheets.innerHTML = `<div class="empty-state">Koneksi lagi lambat, coba muat ulang halaman ya.</div>`;
       }
     }
 
@@ -1078,8 +1356,8 @@
 
       saveDiaryBtn.disabled = true;
       diaryStatusText.textContent = editingDiaryId
-        ? "Menyimpan lanjutan cerita..."
-        : "Menyimpan cerita kita...";
+        ? "Menyimpan lanjutan lembaran..."
+        : "Menyimpan lembaran diary...";
 
       try {
         if (editingDiaryId) {
@@ -1097,7 +1375,7 @@
           });
           if (!res.ok) throw new Error("Gagal mengupdate diary");
           resetToNewEntryMode();
-          diaryStatusText.textContent = "Lanjutan diary berhasil disimpan ♡";
+          diaryStatusText.textContent = "Lanjutan lembaran tersimpan ♡";
         } else {
           const res = await fetch(`${DB_URL}/diary.json`, {
             method: "POST",
@@ -1113,10 +1391,8 @@
           });
           const result = await res.json();
           if (!res.ok || !result || !result.name) throw new Error("Gagal menyimpan diary");
-          diaryTitleInput.value = "";
-          diaryBodyInput.value = "";
-          setDiaryType("Daily Story");
-          diaryStatusText.textContent = "Tersimpan di Diary of Lyvia ♡";
+          resetToNewEntryMode();
+          diaryStatusText.textContent = "Lembaran diary tersimpan ♡";
         }
 
         triggerAfterSaveReaction();
@@ -1128,6 +1404,7 @@
       }
     });
 
+    applyDiaryModeUI("Daily Story");
     setUnlockedState(sessionStorage.getItem(AUTH_SESSION_KEY) === "true");
   </script>
 </body>
