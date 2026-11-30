@@ -3,318 +3,363 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Call &amp; Video Call Web — Flovly</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <title>Flovly Call</title>
   <style>
     :root {
-      --bg-pink: #fff0f5;
-      --bg-pink-2: #ffe4ee;
-      --card-bg: #ffffff;
-      --accent: #f24b88;
-      --accent-dark: #d83470;
-      --accent-soft: #fff5f8;
-      --text-main: #3d2430;
-      --text-muted: #8c6577;
-      --border-soft: #f7dce6;
-      --shadow: 0 12px 30px rgba(242, 75, 136, 0.12);
+      --bg: #141115;
+      --card: #211b22;
+      --text: #fff7fa;
+      --muted: #cbb9c2;
+      --accent: #ff5d9e;
+      --accent-2: #ff8fb9;
+      --danger: #e5484d;
+      --success: #2ea043;
+      --border: rgba(255, 255, 255, 0.1);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(180deg, var(--bg-pink) 0%, var(--bg-pink-2) 100%);
-      color: var(--text-main);
-      min-height: 100vh;
-      padding: 20px 16px 48px;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #2c1c29 0%, var(--bg) 65%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
 
-    .container {
-      max-width: 480px;
-      margin: 0 auto;
+    .call-container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
 
-    .top-nav {
+    .header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 12px;
     }
 
-    .pill-btn {
-      background: var(--card-bg);
-      border: 1px solid var(--border-soft);
-      color: var(--accent-dark);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.78rem;
+    .title-group h1 {
+      font-size: 1.2rem;
       font-weight: 700;
-      text-decoration: none;
-      cursor: pointer;
     }
 
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border-soft);
-      border-radius: 24px;
-      padding: 20px 16px;
-      box-shadow: var(--shadow);
+    .status-badge {
+      font-size: 0.8rem;
+      color: var(--accent-2);
+      margin-top: 2px;
     }
 
-    .brand-title {
-      font-family: 'Pacifico', cursive;
-      color: var(--accent);
-      font-size: 1.75rem;
-      text-align: center;
-      margin-bottom: 4px;
-    }
-
-    .subtitle {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      margin-bottom: 16px;
-    }
-
-    .mode-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .room-box {
+      display: flex;
       gap: 8px;
-      margin-bottom: 12px;
     }
 
-    .mode-btn {
+    input[type="text"] {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
       padding: 10px 12px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border-soft);
-      background: var(--accent-soft);
-      color: var(--text-main);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      outline: none;
     }
 
-    .mode-btn.is-active {
-      background: #ffe8f0;
+    input[type="text"]:focus {
       border-color: var(--accent);
-      color: var(--accent-dark);
     }
 
-    .action-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .btn {
+    .video-stage {
+      position: relative;
       width: 100%;
-      padding: 12px 14px;
-      border-radius: 15px;
+      aspect-ratio: 3 / 4;
+      background: #0d0a0e;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    video#remoteVideo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #0d0a0e;
+    }
+
+    video#localVideo {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 105px;
+      height: 148px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background: #1a151c;
+    }
+
+    .audio-only-banner {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(20, 17, 21, 0.85);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .audio-only-banner.active {
+      display: flex;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    button {
       border: none;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 0.86rem;
-      font-weight: 700;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
       cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #ff629c 0%, var(--accent) 100%);
-      color: #ffffff;
+    button:active {
+      transform: scale(0.98);
     }
 
-    .btn-secondary {
-      background: var(--accent-soft);
-      color: var(--accent-dark);
-      border: 1.5px solid var(--border-soft);
-    }
-
-    .btn-danger {
-      background: #e11d48;
-      color: #ffffff;
-    }
-
-    .btn:disabled {
-      opacity: 0.55;
+    button:disabled {
+      opacity: 0.45;
       cursor: not-allowed;
     }
 
-    .status-box {
-      text-align: center;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--accent-soft);
-      border: 1px solid var(--border-soft);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 14px;
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #e03e82);
     }
 
-    .media-stage {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
+    .btn-answer {
+      background: var(--success);
     }
 
-    .video-frame {
-      position: relative;
-      background: #1d0e15;
-      border-radius: 18px;
-      overflow: hidden;
-      min-height: 200px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1.5px solid var(--border-soft);
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
     }
 
-    .video-frame.local-frame {
-      min-height: 135px;
+    .btn-danger {
+      background: var(--danger);
+      grid-column: span 2;
     }
 
-    video {
-      width: 100%;
-      height: 100%;
-      max-height: 280px;
-      object-fit: cover;
-      display: block;
-    }
-
-    .frame-tag {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(20, 8, 14, 0.72);
-      color: #ffffff;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-    }
-
-    .controls-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <nav class="top-nav">
-      <a href="./diary.html" class="pill-btn">← Kembali ke Diary</a>
-      <span class="pill-btn" id="roomBadge">Room: flovly-room</span>
-    </nav>
-
-    <section class="card">
-      <h1 class="brand-title">Call di Web</h1>
-      <p class="subtitle">Telpon suara &amp; video call langsung di browser tanpa keluar ke aplikasi bawaan</p>
-
-      <div class="mode-row">
-        <button type="button" class="mode-btn is-active" id="modeAudioBtn">📞 Telpon (Suara)</button>
-        <button type="button" class="mode-btn" id="modeVideoBtn">📹 Video Call</button>
+  <main class="call-container">
+    <div class="header">
+      <div class="title-group">
+        <h1>Flovly Voice & Video</h1>
+        <div id="statusText" class="status-badge">Siap memulai panggilan</div>
       </div>
+    </div>
 
-      <div class="action-grid">
-        <button type="button" class="btn btn-primary" id="createCallBtn">📲 Mulai Panggilan</button>
-        <button type="button" class="btn btn-secondary" id="answerCallBtn">📥 Jawab Panggilan</button>
+    <div class="room-box">
+      <input
+        id="roomInput"
+        type="text"
+        value="flovly-room-utama"
+        placeholder="Kode room panggilan"
+        aria-label="Kode room panggilan"
+      />
+      <button id="copyLinkBtn" class="btn-secondary" type="button">Salin Link</button>
+    </div>
+
+    <div class="video-stage">
+      <video id="remoteVideo" autoplay playsinline></video>
+      <video id="localVideo" autoplay playsinline muted></video>
+      <div id="audioOnlyBanner" class="audio-only-banner">
+        <div style="font-size: 2rem;">🎧</div>
+        <strong>Mode Panggilan Suara</strong>
+        <span style="font-size: 0.85rem; color: var(--muted);">Kamera dimatikan agar koneksi lebih ringan</span>
       </div>
+    </div>
 
-      <div class="status-box" id="callStatus">Siap dipakai. Pilih mode lalu tekan Mulai atau Jawab Panggilan.</div>
+    <div class="controls-grid">
+      <button id="startVoiceBtn" class="btn-primary" type="button">📲 Mulai Telpon</button>
+      <button id="startVideoBtn" class="btn-primary" type="button">📹 Mulai Video Call</button>
+      <button id="answerCallBtn" class="btn-answer" type="button" disabled>📥 Jawab Panggilan</button>
+      <button id="toggleMicBtn" class="btn-secondary" type="button" disabled>🎙️ Mic Aktif</button>
+      <button id="toggleCamBtn" class="btn-secondary" type="button" disabled>📷 Kamera Mati</button>
+      <button id="switchCamBtn" class="btn-secondary" type="button" disabled>🔄 Balik Kamera</button>
+      <button id="hangupBtn" class="btn-danger" type="button" disabled>📴 Tutup Panggilan</button>
+    </div>
 
-      <div class="media-stage">
-        <div class="video-frame" id="remoteFrame">
-          <span class="frame-tag">Lawan Bicara</span>
-          <video id="remoteVideo" autoplay playsinline></video>
-        </div>
-
-        <div class="video-frame local-frame" id="localFrame">
-          <span class="frame-tag">Kamu</span>
-          <video id="localVideo" autoplay playsinline muted></video>
-        </div>
-      </div>
-
-      <div class="controls-row">
-        <button type="button" class="btn btn-secondary" id="toggleMicBtn" disabled>🎤 Mic On</button>
-        <button type="button" class="btn btn-secondary" id="toggleCamBtn" disabled>📷 Cam On</button>
-        <button type="button" class="btn btn-danger" id="hangupBtn" disabled>✖ Tutup</button>
-      </div>
-    </section>
+    <p class="hint">
+      Izinkan akses mikrofon/kamera saat diminta browser. Pastikan kode room yang dibuka di kedua HP sama.
+    </p>
   </main>
 
-  <script>
-    const DB_URL = "https://flofy-notes-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const ROOM_ID = "flovly-fatur-lyvia";
-    const SIGNAL_BASE = `${DB_URL}/webrtc/${encodeURIComponent(ROOM_ID)}`;
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      get,
+      onValue,
+      push,
+      onChildAdded,
+      remove,
+      off
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    const rtcConfig = {
-      iceServers: [
-        { urls: "stun:stun.l.google.com:19302" },
-        { urls: "stun:stun1.l.google.com:19302" }
-      ]
+    // 1. Ganti nilai di bawah ini dengan konfigurasi Firebase Realtime Database proyek Flovly kamu
+    const FIREBASE_CONFIG = {
+      apiKey: "ISI_FIREBASE_API_KEY",
+      authDomain: "ISI_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://ISI_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "ISI_PROJECT_ID",
+      storageBucket: "ISI_PROJECT_ID.appspot.com",
+      messagingSenderId: "ISI_MESSAGING_SENDER_ID",
+      appId: "ISI_APP_ID"
     };
 
-    const modeAudioBtn = document.getElementById("modeAudioBtn");
-    const modeVideoBtn = document.getElementById("modeVideoBtn");
-    const createCallBtn = document.getElementById("createCallBtn");
-    const answerCallBtn = document.getElementById("answerCallBtn");
-    const callStatus = document.getElementById("callStatus");
-    const remoteVideo = document.getElementById("remoteVideo");
+    // 2. Konfigurasi TURN Server Metered milikmu
+    const METERED_APP_DOMAIN = "flovya-call.metered.live"; // Sesuaikan jika nama app Metered berbeda[span_2](start_span)[span_2](end_span)
+    const METERED_API_KEY = "89687c57a14544287d65dc438e22d69abf20";
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getDatabase(app);
+
+    const statusText = document.getElementById("statusText");
+    const roomInput = document.getElementById("roomInput");
+    const copyLinkBtn = document.getElementById("copyLinkBtn");
     const localVideo = document.getElementById("localVideo");
-    const remoteFrame = document.getElementById("remoteFrame");
-    const localFrame = document.getElementById("localFrame");
+    const remoteVideo = document.getElementById("remoteVideo");
+    const audioOnlyBanner = document.getElementById("audioOnlyBanner");
+
+    const startVoiceBtn = document.getElementById("startVoiceBtn");
+    const startVideoBtn = document.getElementById("startVideoBtn");
+    const answerCallBtn = document.getElementById("answerCallBtn");
     const toggleMicBtn = document.getElementById("toggleMicBtn");
     const toggleCamBtn = document.getElementById("toggleCamBtn");
+    const switchCamBtn = document.getElementById("switchCamBtn");
     const hangupBtn = document.getElementById("hangupBtn");
 
-    let isVideoMode = false;
+    let pc = null;
     let localStream = null;
-    let peerConnection = null;
-    let pollTimer = null;
-    let seenRemoteCandidates = new Set();
-    let answerApplied = false;
+    let remoteStream = null;
+    let currentRoomId = null;
+    let isCaller = false;
+    let facingMode = "user";
+    let unsubRoom = null;
+    let unsubCallerCandidates = null;
+    let unsubCalleeCandidates = null;
 
-    function setMode(videoEnabled) {
-      isVideoMode = Boolean(videoEnabled);
-      modeAudioBtn.classList.toggle("is-active", !isVideoMode);
-      modeVideoBtn.classList.toggle("is-active", isVideoMode);
-      remoteFrame.style.display = isVideoMode ? "flex" : "none";
-      localFrame.style.display = isVideoMode ? "flex" : "none";
-      toggleCamBtn.style.display = isVideoMode ? "block" : "none";
+    // Ambil kode room dari parameter URL ?room=... jika ada
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("room")) {
+      roomInput.value = urlParams.get("room");
     }
 
-    modeAudioBtn.addEventListener("click", () => setMode(false));
-    modeVideoBtn.addEventListener("click", () => setMode(true));
+    function setStatus(text) {
+      statusText.textContent = text;
+    }
 
-    async function ensureLocalMedia() {
-      if (localStream) return localStream;
+    function getRoomId() {
+      return (roomInput.value || "flovly-room-utama")
+        .trim()
+        .replace(/[.#$/[\]]/g, "_");
+    }
+
+    async function getIceServers() {
+      const fallbackServers = [
+        { urls: "stun:stun.l.google.com:19302" },
+        {
+          urls: [
+            "turn:global.relay.metered.ca:80",
+            "turn:global.relay.metered.ca:80?transport=tcp",
+            "turns:global.relay.metered.ca:443?transport=tcp"
+          ]
+        }
+      ];
+
+      try {
+        const res = await fetch(
+          `https://${METERED_APP_DOMAIN}/api/v1/turns?apiKey=${METERED_API_KEY}`
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        return Array.isArray(data) && data.length > 0 ? data : fallbackServers;
+      } catch (err) {
+        console.warn("Fallback ke TURN server langsung:", err);
+        return fallbackServers;
+      }
+    }
+
+    async function setupLocalMedia(withVideo) {
+      if (localStream) {
+        localStream.getTracks().forEach((t) => t.stop());
+      }
+
       localStream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-        video: isVideoMode
+        audio: { echoCancellation: true, noiseSuppression: true },
+        video: withVideo ? { facingMode } : false
       });
+
       localVideo.srcObject = localStream;
+      const videoTrack = localStream.getVideoTracks()[0];
+      audioOnlyBanner.classList.toggle("active", !videoTrack || !videoTrack.enabled);
+
       toggleMicBtn.disabled = false;
-      toggleCamBtn.disabled = !isVideoMode;
-      hangupBtn.disabled = false;
-      return localStream;
+      toggleCamBtn.disabled = false;
+      switchCamBtn.disabled = !withVideo;
+      updateMediaButtons();
     }
 
-    function createPeer(role) {
-      const pc = new RTCPeerConnection(rtcConfig);
-      const remoteStream = new MediaStream();
+    function updateMediaButtons() {
+      const audioTrack = localStream?.getAudioTracks()[0];
+      const videoTrack = localStream?.getVideoTracks()[0];
+
+      const micOn = Boolean(audioTrack && audioTrack.enabled);
+      const camOn = Boolean(videoTrack && videoTrack.enabled);
+
+      toggleMicBtn.textContent = micOn ? "🎙️ Mic Aktif" : "🔇 Mic Mati";
+      toggleCamBtn.textContent = camOn ? "📷 Kamera Aktif" : "📷 Kamera Mati";
+      audioOnlyBanner.classList.toggle("active", !camOn);
+    }
+
+    async function createPeerConnection(roomRef) {
+      const iceServers = await getIceServers();
+      pc = new RTCPeerConnection({ iceServers });
+      remoteStream = new MediaStream();
       remoteVideo.srcObject = remoteStream;
 
       localStream.getTracks().forEach((track) => {
@@ -322,180 +367,254 @@
       });
 
       pc.ontrack = (event) => {
-        event.streams[0].getTracks().forEach((track) => {
+        event.streams[0]?.getTracks().forEach((track) => {
           remoteStream.addTrack(track);
         });
-        callStatus.textContent = isVideoMode
-          ? "Terhubung — Video Call aktif di web."
-          : "Terhubung — Telpon suara aktif di web.";
       };
 
-      pc.onicecandidate = async (event) => {
-        if (!event.candidate) return;
-        const candidatePath = role === "caller" ? "callerCandidates" : "calleeCandidates";
-        await fetch(`${SIGNAL_BASE}/${candidatePath}.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(event.candidate.toJSON())
-        });
-      };
+      const candidatesRef = ref(
+        db,
+        `calls/${currentRoomId}/${isCaller ? "callerCandidates" : "calleeCandidates"}`
+      );
 
-      return pc;
-    }
-
-    async function pollCandidates(targetPath) {
-      try {
-        const res = await fetch(`${SIGNAL_BASE}/${targetPath}.json`);
-        const data = await res.json();
-        if (!data || !peerConnection) return;
-
-        for (const [key, cand] of Object.entries(data)) {
-          if (seenRemoteCandidates.has(key)) continue;
-          seenRemoteCandidates.add(key);
-          await peerConnection.addIceCandidate(new RTCIceCandidate(cand));
+      pc.onicecandidate = (event) => {
+        if (event.candidate) {
+          push(candidatesRef, event.candidate.toJSON());
         }
-      } catch (_) {}
+      };
+
+      pc.onconnectionstatechange = () => {
+        if (pc.connectionState === "connected") {
+          setStatus("Terhubung");
+        } else if (pc.connectionState === "connecting") {
+          setStatus("Menghubungkan suara/video...");
+        } else if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
+          setStatus("Koneksi terputus / gagal");
+        }
+      };
+
+      const remoteCandidatesRef = ref(
+        db,
+        `calls/${currentRoomId}/${isCaller ? "calleeCandidates" : "callerCandidates"}`
+      );
+
+      const listener = onChildAdded(remoteCandidatesRef, async (snap) => {
+        const candidateData = snap.val();
+        if (candidateData && pc && pc.remoteDescription) {
+          try {
+            await pc.addIceCandidate(new RTCIceCandidate(candidateData));
+          } catch (e) {
+            console.warn("Gagal menambah ICE candidate:", e);
+          }
+        }
+      });
+
+      if (isCaller) {
+        unsubCalleeCandidates = () => off(remoteCandidatesRef, "child_added", listener);
+      } else {
+        unsubCallerCandidates = () => off(remoteCandidatesRef, "child_added", listener);
+      }
+
+      hangupBtn.disabled = false;
+      return roomRef;
     }
 
-    createCallBtn.addEventListener("click", async () => {
+    async function startCall(withVideo) {
       try {
-        createCallBtn.disabled = true;
-        answerCallBtn.disabled = true;
-        seenRemoteCandidates.clear();
-        answerApplied = false;
+        currentRoomId = getRoomId();
+        isCaller = true;
+        setStatus("Menyiapkan perangkat...");
 
-        await fetch(`${SIGNAL_BASE}.json`, { method: "DELETE" });
-        callStatus.textContent = "Meminta izin perangkat & membuat panggilan...";
-        await ensureLocalMedia();
+        const roomRef = ref(db, `calls/${currentRoomId}`);
+        await remove(roomRef);
+        await setupLocalMedia(withVideo);
+        await createPeerConnection(roomRef);
 
-        peerConnection = createPeer("caller");
-        const offer = await peerConnection.createOffer();
-        await peerConnection.setLocalDescription(offer);
+        const offer = await pc.createOffer();
+        await pc.setLocalDescription(offer);
 
-        await fetch(`${SIGNAL_BASE}/offer.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            type: offer.type,
-            sdp: offer.sdp,
-            video: isVideoMode
-          })
+        await set(roomRef, {
+          offer: { type: offer.type, sdp: offer.sdp },
+          withVideo,
+          createdAt: Date.now()
         });
 
-        callStatus.textContent = "Menunggu lawan bicara menekan Jawab Panggilan...";
+        setStatus("Menunggu lawan bicara menjawab...");
+        startVoiceBtn.disabled = true;
+        startVideoBtn.disabled = true;
 
-        pollTimer = setInterval(async () => {
-          if (!peerConnection) return;
-          await pollCandidates("calleeCandidates");
-
-          if (!answerApplied) {
-            const ansRes = await fetch(`${SIGNAL_BASE}/answer.json`);
-            const ansData = await ansRes.json();
-            if (ansData && ansData.sdp) {
-              answerApplied = true;
-              await peerConnection.setRemoteDescription(new RTCSessionDescription(ansData));
-              callStatus.textContent = "Menghubungkan suara/video...";
-            }
+        const roomListener = onValue(roomRef, async (snapshot) => {
+          const data = snapshot.val();
+          if (data?.answer && pc && !pc.currentRemoteDescription) {
+            setStatus("Menghubungkan suara/video...");
+            await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
           }
-        }, 1200);
+        });
+        unsubRoom = () => off(roomRef, "value", roomListener);
       } catch (err) {
-        callStatus.textContent = "Gagal memulai panggilan. Pastikan izin mic/kamera diizinkan.";
-        createCallBtn.disabled = false;
-        answerCallBtn.disabled = false;
+        console.error(err);
+        setStatus("Gagal memulai panggilan");
+        await hangup(false);
       }
-    });
+    }
 
-    answerCallBtn.addEventListener("click", async () => {
+    async function answerCall() {
       try {
-        const offerRes = await fetch(`${SIGNAL_BASE}/offer.json`);
-        const offerData = await offerRes.json();
-        if (!offerData || !offerData.sdp) {
-          callStatus.textContent = "Belum ada panggilan masuk yang aktif.";
+        currentRoomId = getRoomId();
+        isCaller = false;
+        const roomRef = ref(db, `calls/${currentRoomId}`);
+        const snap = await get(roomRef);
+        const data = snap.val();
+
+        if (!data?.offer) {
+          setStatus("Belum ada panggilan masuk di room ini");
           return;
         }
 
-        createCallBtn.disabled = true;
-        answerCallBtn.disabled = true;
-        seenRemoteCandidates.clear();
-        setMode(Boolean(offerData.video));
+        setStatus("Menyiapkan perangkat...");
+        await setupLocalMedia(Boolean(data.withVideo));
+        await createPeerConnection(roomRef);
 
-        callStatus.textContent = "Meminta izin perangkat & menjawab panggilan...";
-        await ensureLocalMedia();
+        await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
 
-        peerConnection = createPeer("callee");
-        await peerConnection.setRemoteDescription(new RTCSessionDescription(offerData));
-
-        const answer = await peerConnection.createAnswer();
-        await peerConnection.setLocalDescription(answer);
-
-        await fetch(`${SIGNAL_BASE}/answer.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            type: answer.type,
-            sdp: answer.sdp
-          })
+        await set(ref(db, `calls/${currentRoomId}/answer`), {
+          type: answer.type,
+          sdp: answer.sdp
         });
 
-        callStatus.textContent = "Menghubungkan suara/video...";
-
-        pollTimer = setInterval(async () => {
-          if (!peerConnection) return;
-          await pollCandidates("callerCandidates");
-        }, 1200);
+        setStatus("Menghubungkan suara/video...");
+        answerCallBtn.disabled = true;
+        startVoiceBtn.disabled = true;
+        startVideoBtn.disabled = true;
       } catch (err) {
-        callStatus.textContent = "Gagal menjawab panggilan. Cek izin mic/kamera.";
-        createCallBtn.disabled = false;
-        answerCallBtn.disabled = false;
+        console.error(err);
+        setStatus("Gagal menjawab panggilan");
+        await hangup(false);
       }
-    });
+    }
 
-    toggleMicBtn.addEventListener("click", () => {
+    async function toggleMic() {
+      const audioTrack = localStream?.getAudioTracks()[0];
+      if (audioTrack) {
+        audioTrack.enabled = !audioTrack.enabled;
+        updateMediaButtons();
+      }
+    }
+
+    async function toggleCam() {
       if (!localStream) return;
-      const audioTrack = localStream.getAudioTracks()[0];
-      if (!audioTrack) return;
-      audioTrack.enabled = !audioTrack.enabled;
-      toggleMicBtn.textContent = audioTrack.enabled ? "🎤 Mic On" : "🔇 Mic Off";
-    });
+      let videoTrack = localStream.getVideoTracks()[0];
 
-    toggleCamBtn.addEventListener("click", () => {
+      if (!videoTrack) {
+        const camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode }
+        });
+        videoTrack = camStream.getVideoTracks()[0];
+        localStream.addTrack(videoTrack);
+        localVideo.srcObject = localStream;
+
+        if (pc) {
+          pc.addTrack(videoTrack, localStream);
+        }
+        switchCamBtn.disabled = false;
+      } else {
+        videoTrack.enabled = !videoTrack.enabled;
+      }
+      updateMediaButtons();
+    }
+
+    async function switchCam() {
       if (!localStream) return;
-      const videoTrack = localStream.getVideoTracks()[0];
-      if (!videoTrack) return;
-      videoTrack.enabled = !videoTrack.enabled;
-      toggleCamBtn.textContent = videoTrack.enabled ? "📷 Cam On" : "🚫 Cam Off";
-    });
+      facingMode = facingMode === "user" ? "environment" : "user";
+      const nextStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode }
+      });
+      const newVideoTrack = nextStream.getVideoTracks()[0];
+      const oldVideoTrack = localStream.getVideoTracks()[0];
 
-    async function endCallSession() {
-      if (pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
+      if (oldVideoTrack) {
+        localStream.removeTrack(oldVideoTrack);
+        oldVideoTrack.stop();
       }
-      if (peerConnection) {
-        peerConnection.close();
-        peerConnection = null;
+      localStream.addTrack(newVideoTrack);
+      localVideo.srcObject = localStream;
+
+      if (pc) {
+        const sender = pc.getSenders().find((s) => s.track?.kind === "video");
+        if (sender) {
+          await sender.replaceTrack(newVideoTrack);
+        }
       }
+      updateMediaButtons();
+    }
+
+    async function hangup(cleanRoom = true) {
+      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      if (unsubCallerCandidates) { unsubCallerCandidates(); unsubCallerCandidates = null; }
+      if (unsubCalleeCandidates) { unsubCalleeCandidates(); unsubCalleeCandidates = null; }
+
+      if (pc) {
+        pc.close();
+        pc = null;
+      }
+
       if (localStream) {
         localStream.getTracks().forEach((t) => t.stop());
         localStream = null;
       }
+
       localVideo.srcObject = null;
       remoteVideo.srcObject = null;
+      audioOnlyBanner.classList.remove("active");
+
+      if (cleanRoom && currentRoomId) {
+        try {
+          await remove(ref(db, `calls/${currentRoomId}`));
+        } catch (_) {}
+      }
+
+      startVoiceBtn.disabled = false;
+      startVideoBtn.disabled = false;
+      answerCallBtn.disabled = false;
       toggleMicBtn.disabled = true;
       toggleCamBtn.disabled = true;
+      switchCamBtn.disabled = true;
       hangupBtn.disabled = true;
-      createCallBtn.disabled = false;
-      answerCallBtn.disabled = false;
-      callStatus.textContent = "Panggilan ditutup.";
-      try {
-        await fetch(`${SIGNAL_BASE}.json`, { method: "DELETE" });
-      } catch (_) {}
+      toggleMicBtn.textContent = "🎙️ Mic Aktif";
+      toggleCamBtn.textContent = "📷 Kamera Mati";
+      setStatus("Panggilan selesai");
     }
 
-    hangupBtn.addEventListener("click", endCallSession);
-    window.addEventListener("beforeunload", endCallSession);
+    // Pantau panggilan masuk pada room yang aktif
+    const watchRoomId = getRoomId();
+    const watchRef = ref(db, `calls/${watchRoomId}/offer`);
+    onValue(watchRef, (snap) => {
+      if (snap.exists() && !pc) {
+        answerCallBtn.disabled = false;
+        setStatus("Ada panggilan masuk — tekan Jawab Panggilan");
+      }
+    });
 
-    setMode(false);
+    copyLinkBtn.addEventListener("click", async () => {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(getRoomId())}`;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copyLinkBtn.textContent = "Tersalin!";
+        setTimeout(() => { copyLinkBtn.textContent = "Salin Link"; }, 1500);
+      } catch (_) {
+        prompt("Salin link ini:", shareUrl);
+      }
+    });
+
+    startVoiceBtn.addEventListener("click", () => startCall(false));
+    startVideoBtn.addEventListener("click", () => startCall(true));
+    answerCallBtn.addEventListener("click", answerCall);
+    toggleMicBtn.addEventListener("click", toggleMic);
+    toggleCamBtn.addEventListener("click", toggleCam);
+    switchCamBtn.addEventListener("click", switchCam);
+    hangupBtn.addEventListener("click", () => hangup(true));
   </script>
 </body>
 </html>
