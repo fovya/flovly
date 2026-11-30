@@ -63,6 +63,7 @@
       font-size: 0.8rem;
       color: var(--accent-2);
       margin-top: 2px;
+      word-break: break-word;
     }
 
     .room-box {
@@ -278,6 +279,7 @@
     let remoteStream = null;
     let currentRoomId = null;
     let isCaller = false;
+    let isCallActive = false;
     let facingMode = "user";
     let pendingCandidates = [];
     let isMakingOffer = false;
@@ -468,12 +470,14 @@
       try {
         currentRoomId = getRoomId();
         isCaller = true;
+        isCallActive = true;
         isSettingInitialOffer = true;
         setStatus("Menyiapkan perangkat...");
 
+        await setupLocalMedia(withVideo);
+
         const roomRef = ref(db, `calls/${currentRoomId}`);
         await remove(roomRef);
-        await setupLocalMedia(withVideo);
         await createPeerConnection(roomRef);
 
         const offer = await pc.createOffer();
@@ -489,20 +493,18 @@
         setStatus("Menunggu lawan bicara menjawab...");
         startVoiceBtn.disabled = true;
         startVideoBtn.disabled = true;
+        answerCallBtn.disabled = true;
+
+        if (unsubRoom) {
+          unsubRoom();
+          unsubRoom = null;
+        }
 
         const roomListener = onValue(roomRef, async (snapshot) => {
           const data = snapshot.val();
           if (!data || !pc) return;
 
-          if (!isCaller && data.offer && pc.signalingState === "stable") {
-            await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
-            await flushPendingCandidates();
-            const answer = await pc.createAnswer();
-            await pc.setLocalDescription(answer);
-            await update(roomRef, {
-              answer: { type: answer.type, sdp: answer.sdp }
-            });
-          } else if (data.answer && pc.signalingState === "have-local-offer") {
+          if (data.answer && pc.signalingState === "have-local-offer") {
             setStatus("Menghubungkan suara/video...");
             await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
             await flushPendingCandidates();
@@ -513,8 +515,10 @@
         isSettingInitialOffer = false;
         isMakingOffer = false;
         console.error(err);
-        setStatus(`Gagal memulai panggilan: ${err?.message || "cek izin media"}`);
-        await hangup(false);
+        setStatus(`Gagal: ${err?.message || "cek izin media / database"}`);
+        startVoiceBtn.disabled = false;
+        startVideoBtn.disabled = false;
+        hangupBtn.disabled = false;
       }
     }
 
@@ -522,11 +526,13 @@
       try {
         currentRoomId = getRoomId();
         isCaller = false;
+        isCallActive = true;
         const roomRef = ref(db, `calls/${currentRoomId}`);
         const snap = await get(roomRef);
         const data = snap.val();
 
         if (!data?.offer) {
+          isCallActive = false;
           setStatus("Belum ada panggilan masuk di room ini");
           return;
         }
@@ -549,6 +555,11 @@
         startVoiceBtn.disabled = true;
         startVideoBtn.disabled = true;
 
+        if (unsubRoom) {
+          unsubRoom();
+          unsubRoom = null;
+        }
+
         const roomListener = onValue(roomRef, async (snapshot) => {
           const updated = snapshot.val();
           if (!updated || !pc) return;
@@ -564,9 +575,12 @@
         });
         unsubRoom = () => off(roomRef, "value", roomListener);
       } catch (err) {
+        isCallActive = false;
         console.error(err);
-        setStatus(`Gagal menjawab panggilan: ${err?.message || "cek izin media"}`);
-        await hangup(false);
+        setStatus(`Gagal menjawab: ${err?.message || "cek izin media"}`);
+        startVoiceBtn.disabled = false;
+        startVideoBtn.disabled = false;
+        answerCallBtn.disabled = false;
       }
     }
 
@@ -633,6 +647,8 @@
       pendingCandidates = [];
       isMakingOffer = false;
       isSettingInitialOffer = false;
+      isCallActive = false;
+      isCaller = false;
 
       if (pc) {
         pc.close();
@@ -675,10 +691,11 @@
       const watchRoomId = getRoomId();
       const watchRef = ref(db, `calls/${watchRoomId}/offer`);
       const listener = onValue(watchRef, (snap) => {
-        if (snap.exists() && !pc) {
+        const hasOffer = snap.exists();
+        if (hasOffer && !isCaller && !isCallActive) {
           answerCallBtn.disabled = false;
           setStatus("Ada panggilan masuk — tekan Jawab Panggilan");
-        } else if (!snap.exists() && !pc) {
+        } else if (!hasOffer && !isCallActive) {
           answerCallBtn.disabled = true;
           setStatus("Siap memulai panggilan");
         }
