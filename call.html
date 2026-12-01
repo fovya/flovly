@@ -243,6 +243,15 @@
       ];
     }
 
+    function videoConstraints() {
+      return {
+        facingMode,
+        width: { ideal: 640 },
+        height: { ideal: 480 },
+        frameRate: { ideal: 24, max: 30 }
+      };
+    }
+
     let pc = null;
     let localStream = null;
     let activeRoomRef = null;
@@ -252,6 +261,7 @@
     let camEnabled = false;
     let facingMode = "user";
     let inCall = false;
+    let pendingCandidates = [];
 
     const localVideo = document.getElementById("localVideo");
     const remoteVideo = document.getElementById("remoteVideo");
@@ -298,24 +308,55 @@
       hangupBtn.classList.toggle("active-call", inCall);
     }
 
+    async function flushPendingCandidates() {
+      if (!pc || !pc.remoteDescription || pendingCandidates.length === 0) return;
+      const queue = [...pendingCandidates];
+      pendingCandidates = [];
+      for (const cand of queue) {
+        try {
+          await pc.addIceCandidate(new RTCIceCandidate(cand));
+        } catch (e) {
+          console.warn("Gagal menambah ICE candidate antrean:", e);
+        }
+      }
+    }
+
+    async function addRemoteCandidateSafe(cand) {
+      if (!cand) return;
+      if (!pc || !pc.remoteDescription) {
+        pendingCandidates.push(cand);
+        return;
+      }
+      try {
+        await pc.addIceCandidate(new RTCIceCandidate(cand));
+      } catch (e) {
+        console.warn("Gagal menambah ICE candidate:", e);
+      }
+    }
+
     async function ensureLocalStream(withVideo) {
       if (!localStream) {
         localStream = await navigator.mediaDevices.getUserMedia({
-          audio: true,
-          video: withVideo ? { facingMode } : false
+          audio: { echoCancellation: true, noiseSuppression: true },
+          video: withVideo ? videoConstraints() : false
         });
         camEnabled = withVideo;
         localVideo.srcObject = localStream;
       } else if (withVideo && localStream.getVideoTracks().length === 0) {
         const vidStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode }
+          video: videoConstraints()
         });
         const vTrack = vidStream.getVideoTracks()[0];
         localStream.addTrack(vTrack);
         camEnabled = true;
         localVideo.srcObject = localStream;
         if (pc) {
-          pc.addTrack(vTrack, localStream);
+          const sender = pc.getSenders().find((s) => s.track && s.track.kind === "video");
+          if (sender) {
+            await sender.replaceTrack(vTrack);
+          } else {
+            pc.addTrack(vTrack, localStream);
+          }
         }
       } else if (withVideo) {
         localStream.getVideoTracks().forEach((t) => (t.enabled = true));
@@ -382,6 +423,7 @@
           await hangupCall(false);
         }
 
+        pendingCandidates = [];
         inCall = true;
         updateMediaButtons();
         setHint(`Menyiapkan ${withVideo ? "video call" : "telpon"} di <b>${roomId}</b>...`);
@@ -389,7 +431,13 @@
         const stream = await ensureLocalStream(withVideo);
         const iceServers = await getIceServers();
 
-        pc = new RTCPeerConnection({ iceServers });
+        pc = new RTCPeerConnection({
+          iceServers,
+          iceCandidatePoolSize: 10
+        });
+
+        const remoteStream = new MediaStream();
+        remoteVideo.srcObject = remoteStream;
 
         stream.getTracks().forEach((track) => {
           pc.addTrack(track, stream);
@@ -398,11 +446,19 @@
         pc.ontrack = (event) => {
           if (event.streams && event.streams[0]) {
             remoteVideo.srcObject = event.streams[0];
+          } else if (event.track) {
+            remoteStream.addTrack(event.track);
           }
+          remoteVideo.play().catch(() => {});
         };
 
         pc.oniceconnectionstatechange = () => {
-          setHint(`[${roomId}] Status ICE: <b>${pc.iceConnectionState}</b>`);
+          if (!pc) return;
+          const state = pc.iceConnectionState;
+          setHint(`[${roomId}] Status ICE: <b>${state}</b>`);
+          if (state === "failed") {
+            pc.restartIce();
+          }
         };
 
         activeRoomRef = db.ref(`flovly_rooms/${roomId}`);
@@ -418,7 +474,10 @@
 
         if (isCaller) {
           await activeRoomRef.remove();
-          const offer = await pc.createOffer();
+          const offer = await pc.createOffer({
+            offerToReceiveAudio: true,
+            offerToReceiveVideo: withVideo
+          });
           await pc.setLocalDescription(offer);
 
           await activeRoomRef.set({
@@ -433,17 +492,15 @@
 
           activeRoomRef.child("answer").on("value", async (snap) => {
             const data = snap.val();
-            if (data && !pc.currentRemoteDescription) {
+            if (data && pc && !pc.currentRemoteDescription) {
               await pc.setRemoteDescription(new RTCSessionDescription(data));
+              await flushPendingCandidates();
               setHint(`Panggilan tersambung di <b>${roomId}</b>.`);
             }
           });
 
           calleeCandidatesRef.on("child_added", async (snap) => {
-            const cand = snap.val();
-            if (cand && pc.remoteDescription) {
-              await pc.addIceCandidate(new RTCIceCandidate(cand));
-            }
+            await addRemoteCandidateSafe(snap.val());
           });
         } else {
           const roomSnap = await activeRoomRef.child("offer").get();
@@ -456,7 +513,10 @@
           }
 
           await pc.setRemoteDescription(new RTCSessionDescription(offerData));
-          const answer = await pc.createAnswer();
+          const answer = await pc.createAnswer({
+            offerToReceiveAudio: true,
+            offerToReceiveVideo: withVideo
+          });
           await pc.setLocalDescription(answer);
 
           await activeRoomRef.child("answer").set({
@@ -464,13 +524,11 @@
             sdp: answer.sdp
           });
 
+          await flushPendingCandidates();
           setHint(`Menjawab panggilan di <b>${roomId}</b>...`);
 
           callerCandidatesRef.on("child_added", async (snap) => {
-            const cand = snap.val();
-            if (cand && pc.remoteDescription) {
-              await pc.addIceCandidate(new RTCIceCandidate(cand));
-            }
+            await addRemoteCandidateSafe(snap.val());
           });
         }
       } catch (err) {
@@ -511,7 +569,7 @@
       }
       const newStream = await navigator.mediaDevices.getUserMedia({
         audio: micEnabled,
-        video: { facingMode }
+        video: videoConstraints()
       });
       const newVideoTrack = newStream.getVideoTracks()[0];
       const oldVideoTrack = localStream.getVideoTracks()[0];
@@ -535,6 +593,7 @@
     }
 
     async function hangupCall(clearRemoteOffer = true) {
+      pendingCandidates = [];
       if (activeRoomRef) {
         activeRoomRef.child("answer").off();
         activeRoomRef.child("callerCandidates").off();
