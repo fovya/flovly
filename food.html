@@ -130,10 +130,6 @@
       transition: 0.15s ease;
     }
 
-    .menu-chip.is-wide {
-      grid-column: 1 / -1;
-    }
-
     .menu-chip.is-selected {
       background: var(--hover-soft);
       border-color: var(--accent);
@@ -477,13 +473,13 @@
 
     <section class="card">
       <h1 class="brand-title">FlovlyFood</h1>
-      <p class="subtitle">Pilih 5 menu fav atau tulis menu lain dengan saran resto otomatis, simpan ke Firebase, lalu bayar di aplikasi delivery ♡</p>
+      <p class="subtitle">Pilih 5 menu fav atau Menu Lain, simpan ke Firebase, lalu bayar di aplikasi delivery ♡</p>
 
       <div class="promo-banner">
-        🎟️ Request khusus Lyvia — Salmon, Sushi, Kopi Susu, Kiwi &amp; Seblak!
+        🎟️ Request khusus Lyvia — Salmon, Sushi, Kopi Susu, Kiwi, Seblak &amp; Menu Lain!
       </div>
 
-      <span class="section-label">1. Pilih 5 Menu Favorit</span>
+      <span class="section-label">1. Pilih 5 Menu Favorit atau Menu Lain</span>
       <div class="menu-grid" id="menuGrid">
         <button type="button" class="menu-chip is-selected" data-menu="Salmon">
           <span class="menu-chip-title">🍣 Salmon</span>
@@ -501,24 +497,28 @@
           <span class="menu-chip-title">🥝 Kiwi</span>
           <span class="menu-chip-sub">Opsi resto prioritas tersedia</span>
         </button>
-        <button type="button" class="menu-chip is-wide" data-menu="Seblak">
+        <button type="button" class="menu-chip" data-menu="Seblak">
           <span class="menu-chip-title">🍲 Seblak</span>
           <span class="menu-chip-sub">Opsi resto prioritas tersedia</span>
+        </button>
+        <button type="button" class="menu-chip" id="otherMenuChip" data-menu="Menu Lain">
+          <span class="menu-chip-title">✨ Menu Lain</span>
+          <span class="menu-chip-sub">Tulis menu bebas di kolom bawah</span>
         </button>
       </div>
 
       <form class="form-stack" id="foodOrderForm">
         <div>
-          <label class="section-label" for="otherMenuInput">2. Menu Lain (jika mau pesan selain 5 menu fav)</label>
+          <label class="section-label" for="otherMenuInput">2. Menu Lain (jika memilih Menu Lain / tulis menu bebas)</label>
           <input
             type="text"
             id="otherMenuInput"
             class="input-field"
-            placeholder="Contoh: terang bulan, dimsum, ramen, geprek..."
+            placeholder="Contoh: nasi goreng, terang bulan, dimsum, ramen..."
             maxlength="100"
           />
           <div class="suggestion-hint" id="menuSuggestionHint">
-            Ketik nama menu lain untuk memunculkan saran resto otomatis.
+            Pilih "Menu Lain" atau ketik nama menu untuk memunculkan saran resto jika tersedia.
           </div>
         </div>
 
@@ -566,7 +566,7 @@
           <textarea
             id="noteInput"
             class="textarea-field"
-            placeholder="Contoh: topping keju & coklat, level pedas, atau catatan lainnya..."
+            placeholder="Contoh: tidak pedas, topping keju, atau catatan lainnya..."
             maxlength="240"
           ></textarea>
         </div>
@@ -608,7 +608,7 @@
 
     const MENU_RECOMMENDATIONS = [
       {
-        keywords: ["terang bulan", "terbul", "martabak manis", "martabak"],
+        keywords: ["terang bulan", "terbul", "martabak manis"],
         label: "Terang Bulan / Martabak Manis",
         restos: ["Martabak Hawaii", "Terang Bulan Holland", "Martabak Manis Spesial"]
       },
@@ -623,12 +623,12 @@
         restos: ["Ramen Ya", "Hakata Ikkousha", "Bakmi GM"]
       },
       {
-        keywords: ["geprek", "ayam", "crispy"],
+        keywords: ["ayam geprek", "geprek"],
         label: "Ayam Geprek",
         restos: ["Ayam Geprek Mas Eko", "Geprek Bensu", "Ayam Geprek Juara"]
       },
       {
-        keywords: ["bakso", "pentol", "kuah"],
+        keywords: ["bakso", "pentol"],
         label: "Bakso / Pentol",
         restos: ["Bakso Cak Eko", "Pentol Gila", "Bakso Solo"]
       },
@@ -647,6 +647,7 @@
     ];
 
     const menuChips = Array.from(document.querySelectorAll(".menu-chip"));
+    const otherMenuChip = document.getElementById("otherMenuChip");
     const otherMenuInput = document.getElementById("otherMenuInput");
     const menuSuggestionHint = document.getElementById("menuSuggestionHint");
     const priorityRestoLabel = document.getElementById("priorityRestoLabel");
@@ -669,6 +670,7 @@
     const openShopeeFoodLink = document.getElementById("openShopeeFoodLink");
 
     let selectedFavMenu = "Salmon";
+    let isOtherMenuMode = false;
     let selectedPriorityResto = PRIORITY_RESTO_BY_MENU["Salmon"][0];
     let matchedCustomRestos = [];
     let isOtherRestoOpen = false;
@@ -680,22 +682,24 @@
       if (!clean) return null;
       return (
         MENU_RECOMMENDATIONS.find((entry) =>
-          entry.keywords.some((kw) => clean.includes(kw) || kw.includes(clean))
+          entry.keywords.some((kw) => clean.includes(kw))
         ) || null
       );
     }
 
     function getActiveMenu() {
-      const other = otherMenuInput.value.trim();
-      return other || selectedFavMenu || "makanan";
+      if (isOtherMenuMode) {
+        return otherMenuInput.value.trim() || "Menu Lain";
+      }
+      return otherMenuInput.value.trim() || selectedFavMenu || "makanan";
     }
 
     function getOrderKindLabel() {
-      return otherMenuInput.value.trim() ? "Menu Lain" : "Menu Fav";
+      return isOtherMenuMode || otherMenuInput.value.trim() ? "Menu Lain" : "Menu Fav";
     }
 
     function getAvailableRestos() {
-      if (otherMenuInput.value.trim()) {
+      if (isOtherMenuMode || otherMenuInput.value.trim()) {
         return matchedCustomRestos;
       }
       return PRIORITY_RESTO_BY_MENU[selectedFavMenu] || [];
@@ -709,7 +713,7 @@
       if (list.length) {
         return list.includes(selectedPriorityResto) ? selectedPriorityResto : list[0];
       }
-      return selectedPriorityResto;
+      return "";
     }
 
     function renderRestoChoices() {
@@ -719,8 +723,8 @@
       if (!list.length) {
         const noteSpan = document.createElement("span");
         noteSpan.className = "menu-chip-sub";
-        noteSpan.textContent = otherMenuInput.value.trim()
-          ? "Belum ada saran resto khusus untuk kata kunci ini — klik 'mau cari resto lain?' buat ketik resto."
+        noteSpan.textContent = (isOtherMenuMode || otherMenuInput.value.trim())
+          ? "Tidak ada saran resto otomatis untuk menu ini — klik 'mau cari resto lain?' buat isi resto."
           : "Pilih resto di bawah.";
         restoChoices.appendChild(noteSpan);
         return;
@@ -749,10 +753,10 @@
       renderRestoChoices();
       otherRestoWrap.classList.toggle("is-open", isOtherRestoOpen);
       const activeResto = getActiveResto();
-      const prefix = otherMenuInput.value.trim() ? "Saran Resto" : "Resto Prioritas";
+      const prefix = (isOtherMenuMode || otherMenuInput.value.trim()) ? "Saran Resto" : "Resto Prioritas";
       priorityRestoLabel.textContent = activeResto
         ? `${prefix}: ${activeResto}`
-        : `${prefix}: belum dipilih`;
+        : `${prefix}: bebas / isi di "mau cari resto lain?"`;
       updateExternalLinks();
     }
 
@@ -782,14 +786,26 @@
       chip.addEventListener("click", () => {
         menuChips.forEach((c) => c.classList.remove("is-selected"));
         chip.classList.add("is-selected");
-        selectedFavMenu = chip.dataset.menu || "Salmon";
-        const choices = PRIORITY_RESTO_BY_MENU[selectedFavMenu] || [];
-        selectedPriorityResto = choices[0] || "";
-        matchedCustomRestos = [];
-        otherMenuInput.value = "";
-        menuSuggestionHint.textContent = "Ketik nama menu lain untuk memunculkan saran resto otomatis.";
-        isOtherRestoOpen = false;
-        customRestoInput.value = "";
+
+        if (chip.dataset.menu === "Menu Lain") {
+          isOtherMenuMode = true;
+          matchedCustomRestos = [];
+          selectedPriorityResto = "";
+          isOtherRestoOpen = false;
+          customRestoInput.value = "";
+          menuSuggestionHint.textContent = "Ketik menu lain di kolom atas (misal: nasi goreng atau terang bulan).";
+          otherMenuInput.focus();
+        } else {
+          isOtherMenuMode = false;
+          selectedFavMenu = chip.dataset.menu || "Salmon";
+          const choices = PRIORITY_RESTO_BY_MENU[selectedFavMenu] || [];
+          selectedPriorityResto = choices[0] || "";
+          matchedCustomRestos = [];
+          otherMenuInput.value = "";
+          isOtherRestoOpen = false;
+          customRestoInput.value = "";
+          menuSuggestionHint.textContent = "Pilih \"Menu Lain\" atau ketik nama menu untuk memunculkan saran resto jika tersedia.";
+        }
         syncRestoUi();
       });
     });
@@ -797,26 +813,32 @@
     otherMenuInput.addEventListener("input", () => {
       const typed = otherMenuInput.value.trim();
       if (typed) {
+        isOtherMenuMode = true;
         menuChips.forEach((c) => c.classList.remove("is-selected"));
+        otherMenuChip.classList.add("is-selected");
+
         const rec = findMenuRecommendation(typed);
         if (rec) {
           matchedCustomRestos = rec.restos;
           selectedPriorityResto = rec.restos[0];
           isOtherRestoOpen = false;
-          menuSuggestionHint.textContent =
-            `Saran resto untuk ${rec.label}: ${rec.restos.join(", ")}.`;
+          menuSuggestionHint.textContent = `Saran resto untuk ${rec.label}: ${rec.restos.join(", ")}.`;
         } else {
           matchedCustomRestos = [];
-          menuSuggestionHint.textContent =
-            "Menu lain terdeteksi — pilih resto lewat 'mau cari resto lain?' jika ingin spesifik.";
+          selectedPriorityResto = "";
+          menuSuggestionHint.textContent = "Belum ada saran resto khusus untuk menu ini — tidak bentrok, bisa langsung lanjut atau klik 'mau cari resto lain?'.";
         }
+      } else if (isOtherMenuMode) {
+        matchedCustomRestos = [];
+        selectedPriorityResto = "";
+        menuSuggestionHint.textContent = "Ketik menu lain di kolom atas.";
       } else {
         matchedCustomRestos = [];
         const matchChip = menuChips.find((c) => c.dataset.menu === selectedFavMenu);
         if (matchChip) matchChip.classList.add("is-selected");
         const choices = PRIORITY_RESTO_BY_MENU[selectedFavMenu] || [];
         selectedPriorityResto = choices[0] || "";
-        menuSuggestionHint.textContent = "Ketik nama menu lain untuk memunculkan saran resto otomatis.";
+        menuSuggestionHint.textContent = "Pilih \"Menu Lain\" atau ketik nama menu untuk memunculkan saran resto jika tersedia.";
       }
       syncRestoUi();
     });
