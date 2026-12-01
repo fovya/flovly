@@ -35,7 +35,7 @@
       background: linear-gradient(180deg, var(--bg-pink) 0%, var(--bg-pink-2) 100%);
       color: var(--text-main);
       min-height: 100vh;
-      padding: 20px 16px 48px;
+      padding: 20px 16px 96px;
     }
 
     .container {
@@ -269,12 +269,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 10px 8px;
+      padding: 10px 6px;
       border-radius: 14px;
       border: 1.5px solid var(--accent);
       background: var(--accent-soft);
       color: var(--accent-dark);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       font-weight: 700;
       text-decoration: none;
       text-align: center;
@@ -300,27 +300,44 @@
     .orders-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
 
     .order-item {
       background: var(--accent-soft);
       border: 1px solid var(--border-soft);
-      border-radius: 16px;
-      padding: 12px 13px;
+      border-radius: 18px;
+      padding: 13px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 7px;
     }
 
     .order-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       font-size: 0.86rem;
       font-weight: 700;
       color: var(--accent-dark);
+    }
+
+    .order-badge {
+      flex-shrink: 0;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #ffe1ec;
+      color: var(--accent-dark);
+      border: 1px solid rgba(242, 75, 136, 0.28);
+    }
+
+    .order-badge.is-done {
+      background: #dcfce7;
+      color: #166534;
+      border-color: rgba(22, 101, 52, 0.25);
     }
 
     .order-detail {
@@ -332,6 +349,39 @@
     .order-meta {
       font-size: 0.72rem;
       color: var(--text-muted);
+    }
+
+    .stage-bar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .stage-btn {
+      padding: 6px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background: var(--card-bg);
+      color: var(--text-muted);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.14s ease;
+    }
+
+    .stage-btn.is-reached {
+      background: var(--hover-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .stage-btn.is-current {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
 
     .empty-box {
@@ -435,9 +485,9 @@
         </button>
 
         <div class="checkout-actions">
-          <a id="openGoFoodLink" href="#" target="_blank" rel="noopener noreferrer" class="app-jump-btn">Buka GoFood ↗</a>
-          <a id="openGrabFoodLink" href="#" target="_blank" rel="noopener noreferrer" class="app-jump-btn">Buka GrabFood ↗</a>
-          <a id="openShopeeFoodLink" href="#" target="_blank" rel="noopener noreferrer" class="app-jump-btn">Buka ShopeeFood ↗</a>
+          <a id="openGoFoodLink" href="#" target="_blank" rel="noopener noreferrer" class="app-jump-btn">GoFood ↗</a>
+          <a id="openGrabFoodLink" href="#" target="_blank" rel="noopener noreferrer" class="app-jump-btn">GrabFood ↗</a>
+          <a id="openShopeeFoodLink" href="#" target="_blank" rel="noopener noreferrer" class="app-jump-btn">ShopeeFood ↗</a>
         </div>
 
         <div class="status-text" id="foodStatusText">
@@ -456,6 +506,13 @@
 
   <script>
     const DB_URL = "https://flofy-notes-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+    const ORDER_STAGES = [
+      { key: "ordered", label: "Sudah Diorder" },
+      { key: "preparing", label: "Pesanan Dibuat" },
+      { key: "delivering", label: "Diantar" },
+      { key: "completed", label: "Selesai" }
+    ];
 
     const menuChips = Array.from(document.querySelectorAll(".menu-chip"));
     const restoInput = document.getElementById("restoInput");
@@ -476,6 +533,15 @@
 
     let qty = 1;
     let selectedPlatform = "GoFood";
+
+    function getStageIndex(stageKey) {
+      const idx = ORDER_STAGES.findIndex((s) => s.key === stageKey);
+      return idx >= 0 ? idx : 0;
+    }
+
+    function getStageLabel(stageKey) {
+      return ORDER_STAGES[getStageIndex(stageKey)].label;
+    }
 
     function buildSearchQuery() {
       const resto = restoInput.value.trim();
@@ -542,6 +608,24 @@
       return `${d.getDate()}/${d.getMonth() + 1} • ${hh}.${mm}`;
     }
 
+    async function updateOrderStage(orderId, stageKey) {
+      try {
+        const res = await fetch(`${DB_URL}/food_orders/${orderId}.json`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            status: stageKey,
+            updatedAt: Date.now()
+          })
+        });
+        if (!res.ok) throw new Error("Gagal update status");
+        foodStatusText.textContent = `Status diubah menjadi: ${getStageLabel(stageKey)}`;
+        await loadOrders();
+      } catch (err) {
+        foodStatusText.textContent = "Gagal memperbarui status pesanan.";
+      }
+    }
+
     async function loadOrders() {
       try {
         const res = await fetch(`${DB_URL}/food_orders.json`);
@@ -564,12 +648,24 @@
 
         ordersList.innerHTML = "";
         items.forEach((item) => {
+          const currentKey = item.status || "ordered";
+          const currentIdx = getStageIndex(currentKey);
+
           const box = document.createElement("div");
           box.className = "order-item";
 
           const top = document.createElement("div");
           top.className = "order-top";
-          top.textContent = `${item.menu} (${item.qty || 1}x) • ${item.platform || "GoFood"}`;
+
+          const titleSpan = document.createElement("span");
+          titleSpan.textContent = `${item.menu} (${item.qty || 1}x) • ${item.platform || "GoFood"}`;
+
+          const badge = document.createElement("span");
+          badge.className = `order-badge${currentKey === "completed" ? " is-done" : ""}`;
+          badge.textContent = getStageLabel(currentKey);
+
+          top.appendChild(titleSpan);
+          top.appendChild(badge);
 
           const detail = document.createElement("div");
           detail.className = "order-detail";
@@ -582,9 +678,24 @@
           meta.className = "order-meta";
           meta.textContent = formatTime(item.createdAt);
 
+          const stageBar = document.createElement("div");
+          stageBar.className = "stage-bar";
+
+          ORDER_STAGES.forEach((st, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "stage-btn";
+            if (idx < currentIdx) btn.classList.add("is-reached");
+            if (idx === currentIdx) btn.classList.add("is-current");
+            btn.textContent = st.label;
+            btn.addEventListener("click", () => updateOrderStage(item.id, st.key));
+            stageBar.appendChild(btn);
+          });
+
           box.appendChild(top);
           box.appendChild(detail);
           box.appendChild(meta);
+          box.appendChild(stageBar);
           ordersList.appendChild(box);
         });
       } catch (err) {
@@ -605,6 +716,7 @@
         qty,
         platform: selectedPlatform,
         note,
+        status: "ordered",
         createdAt: Date.now()
       };
 
@@ -627,7 +739,7 @@
 
         updateExternalLinks();
         foodStatusText.textContent =
-          `Tersimpan & ringkasan disalin! Sekarang klik tombol ${selectedPlatform} di atas buat lanjut checkout & bayar.`;
+          `Tersimpan (Sudah Diorder) & ringkasan disalin! Klik ${selectedPlatform} di atas buat bayar.`;
         noteInput.value = "";
         await loadOrders();
       } catch (err) {
