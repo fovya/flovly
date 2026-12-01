@@ -81,6 +81,35 @@
       background: #12090f;
       border: 1px solid rgba(244, 114, 182, 0.22);
     }
+    .call-timer-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      z-index: 6;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(18, 9, 15, 0.72);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      color: #ffe4f1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      backdrop-filter: blur(6px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      user-select: none;
+    }
+    .call-timer-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+    .call-timer-badge.is-running .call-timer-dot {
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
     video#remoteVideo {
       width: 100%;
       height: 100%;
@@ -91,18 +120,29 @@
       position: absolute;
       right: 14px;
       bottom: 14px;
+      z-index: 7;
       width: 96px;
       height: 136px;
       border-radius: 16px;
       overflow: hidden;
       background: #23131d;
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .pip-box.is-dragging {
+      cursor: grabbing;
+      border-color: #f472b6;
+      transform: scale(1.03);
     }
     video#localVideo {
       width: 100%;
       height: 100%;
       object-fit: cover;
       transform: scaleX(-1);
+      pointer-events: none;
     }
     .controls-grid {
       display: grid;
@@ -174,9 +214,13 @@
 
     <div id="incomingAlert" class="incoming-alert">Menunggu status panggilan...</div>
 
-    <div class="stage">
+    <div class="stage" id="callStage">
+      <div id="callTimerBadge" class="call-timer-badge" aria-live="off">
+        <span class="call-timer-dot"></span>
+        <span id="callTimerText">00:00</span>
+      </div>
       <video id="remoteVideo" autoplay playsinline></video>
-      <div class="pip-box">
+      <div class="pip-box" id="pipBox" title="Geser kotak kamera kamu">
         <video id="localVideo" autoplay muted playsinline></video>
       </div>
     </div>
@@ -262,6 +306,108 @@
     let facingMode = "user";
     let inCall = false;
     let pendingCandidates = [];
+
+    // --- Timer Durasi Panggilan ---
+    const callTimerBadge = document.getElementById("callTimerBadge");
+    const callTimerText = document.getElementById("callTimerText");
+    let callStartTimestamp = null;
+    let callTimerInterval = null;
+
+    function formatDuration(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      const mm = String(mins).padStart(2, "0");
+      const ss = String(secs).padStart(2, "0");
+      return hrs > 0 ? `${String(hrs).padStart(2, "0")}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    function startCallTimer() {
+      if (callTimerInterval) return;
+      if (!callStartTimestamp) {
+        callStartTimestamp = Date.now();
+      }
+      callTimerBadge.classList.add("is-running");
+      const tick = () => {
+        const elapsedSec = Math.max(0, Math.floor((Date.now() - callStartTimestamp) / 1000));
+        callTimerText.textContent = formatDuration(elapsedSec);
+      };
+      tick();
+      callTimerInterval = setInterval(tick, 1000);
+    }
+
+    function stopCallTimer(resetDisplay = true) {
+      if (callTimerInterval) {
+        clearInterval(callTimerInterval);
+        callTimerInterval = null;
+      }
+      callStartTimestamp = null;
+      callTimerBadge.classList.remove("is-running");
+      if (resetDisplay) {
+        callTimerText.textContent = "00:00";
+      }
+    }
+
+    // --- Drag Kotak Kamera Sendiri (#pipBox) di Dalam #callStage ---
+    const callStage = document.getElementById("callStage");
+    const pipBox = document.getElementById("pipBox");
+
+    (function initDraggablePip() {
+      if (!callStage || !pipBox) return;
+
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      pipBox.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        dragging = true;
+        pipBox.classList.add("is-dragging");
+
+        const stageRect = callStage.getBoundingClientRect();
+        const pipRect = pipBox.getBoundingClientRect();
+
+        origLeft = pipRect.left - stageRect.left;
+        origTop = pipRect.top - stageRect.top;
+        pipBox.style.left = `${origLeft}px`;
+        pipBox.style.top = `${origTop}px`;
+        pipBox.style.right = "auto";
+        pipBox.style.bottom = "auto";
+
+        startX = e.clientX;
+        startY = e.clientY;
+        pipBox.setPointerCapture(e.pointerId);
+      });
+
+      pipBox.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        const maxLeft = Math.max(8, callStage.clientWidth - pipBox.offsetWidth - 8);
+        const maxTop = Math.max(8, callStage.clientHeight - pipBox.offsetHeight - 8);
+
+        const nextLeft = Math.min(maxLeft, Math.max(8, origLeft + dx));
+        const nextTop = Math.min(maxTop, Math.max(8, origTop + dy));
+
+        pipBox.style.left = `${nextLeft}px`;
+        pipBox.style.top = `${nextTop}px`;
+      });
+
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        pipBox.classList.remove("is-dragging");
+        if (pipBox.hasPointerCapture && pipBox.hasPointerCapture(e.pointerId)) {
+          pipBox.releasePointerCapture(e.pointerId);
+        }
+      };
+
+      pipBox.addEventListener("pointerup", endDrag);
+      pipBox.addEventListener("pointercancel", endDrag);
+    })();
 
     const localVideo = document.getElementById("localVideo");
     const remoteVideo = document.getElementById("remoteVideo");
@@ -424,6 +570,7 @@
         }
 
         pendingCandidates = [];
+        stopCallTimer(true);
         inCall = true;
         updateMediaButtons();
         setHint(`Menyiapkan ${withVideo ? "video call" : "telpon"} di <b>${roomId}</b>...`);
@@ -450,13 +597,16 @@
             remoteStream.addTrack(event.track);
           }
           remoteVideo.play().catch(() => {});
+          startCallTimer();
         };
 
         pc.oniceconnectionstatechange = () => {
           if (!pc) return;
           const state = pc.iceConnectionState;
           setHint(`[${roomId}] Status ICE: <b>${state}</b>`);
-          if (state === "failed") {
+          if (state === "connected" || state === "completed") {
+            startCallTimer();
+          } else if (state === "failed") {
             pc.restartIce();
           }
         };
@@ -495,6 +645,7 @@
             if (data && pc && !pc.currentRemoteDescription) {
               await pc.setRemoteDescription(new RTCSessionDescription(data));
               await flushPendingCandidates();
+              startCallTimer();
               setHint(`Panggilan tersambung di <b>${roomId}</b>.`);
             }
           });
@@ -507,6 +658,7 @@
           const offerData = roomSnap.val();
           if (!offerData) {
             inCall = false;
+            stopCallTimer(true);
             updateMediaButtons();
             setHint(`Belum ada panggilan aktif di <b>${roomId}</b>.`);
             return;
@@ -525,6 +677,7 @@
           });
 
           await flushPendingCandidates();
+          startCallTimer();
           setHint(`Menjawab panggilan di <b>${roomId}</b>...`);
 
           callerCandidatesRef.on("child_added", async (snap) => {
@@ -534,6 +687,7 @@
       } catch (err) {
         console.error(err);
         inCall = false;
+        stopCallTimer(true);
         updateMediaButtons();
         setHint("Gagal terhubung: " + err.message);
       }
@@ -594,6 +748,7 @@
 
     async function hangupCall(clearRemoteOffer = true) {
       pendingCandidates = [];
+      stopCallTimer(true);
       if (activeRoomRef) {
         activeRoomRef.child("answer").off();
         activeRoomRef.child("callerCandidates").off();
